@@ -1,0 +1,1856 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QCDRRMD | Project &amp; Supplier Operations Center</title>
+
+  <!-- Fonts: Inter (UI) & JetBrains Mono (Telemetry / Clocks / Tabular KPIs) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'Consolas', 'monospace']
+          },
+          colors: {
+            canvas: '#050b16',
+            panel: '#0a1628',
+            card: '#0e1e36',
+            cardHover: '#132847',
+            inputBg: '#071222',
+            borderDim: '#1a3356',
+            borderBright: '#285284',
+            cyanAccent: '#38bdf8'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #050b16;
+      background-image:
+        linear-gradient(rgba(56, 189, 248, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.025) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: #e2e8f0;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Custom Dark Scrollbars */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #050b16; }
+    ::-webkit-scrollbar-thumb { background: #1e3a5f; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #2d5588; }
+
+    /* Pulse Dot */
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.9); }
+    }
+    .pulse-dot { animation: pulseDot 1.9s ease-in-out infinite; }
+
+    /* Responsive 2-Column Ops Grid */
+    @media (min-width: 1180px) {
+      .ops-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 350px;
+        gap: 14px;
+        align-items: start;
+      }
+    }
+
+    /* Calendar Grid Cells */
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 4px;
+    }
+    .cal-cell {
+      min-height: 92px;
+      background: #071222;
+      border: 1px solid #132847;
+      border-radius: 6px;
+      padding: 5px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .cal-cell.other-month { background: #050c17; opacity: 0.42; }
+    .cal-cell.is-today {
+      border-color: #38bdf8;
+      background: rgba(14, 165, 233, 0.09);
+      box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.35);
+    }
+    @media (max-width: 680px) {
+      .cal-cell { min-height: 68px; }
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-10 antialiased selection:bg-sky-500/30 selection:text-white">
+
+  <!-- =====================================================================
+       TOP COMMAND BAR
+       ===================================================================== -->
+  <header class="bg-gradient-to-r from-[#091d42] via-[#071633] to-[#061229] border-b border-[#1e4273] px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-30 shadow-lg">
+    <!-- Left Brand Cluster -->
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-sky-500 to-blue-700 border border-sky-400/60 grid place-items-center shrink-0 shadow-[0_0_16px_rgba(14,165,233,0.35)]">
+        <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z"/>
+          <path d="M9 12l2 2 4-4"/>
+        </svg>
+      </div>
+      <div class="min-w-0">
+        <h1 class="text-sm sm:text-base font-extrabold tracking-wider uppercase text-slate-100 truncate">
+          QCDRRMD <span class="text-sky-400">|</span> PROJECT &amp; SUPPLIER OPERATIONS CENTER
+        </h1>
+        <p class="text-[10px] sm:text-[11px] font-semibold tracking-[0.12em] uppercase text-sky-400/95 truncate">
+          CENTRALIZED CONTRACT GOVERNANCE • SCHEDULE • SLA • KPI TELEMETRY
+        </p>
+      </div>
+    </div>
+
+    <!-- Right Controls Cluster -->
+    <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
+      <!-- Data Source / Live Sync Pill + API Gear Button -->
+      <div class="inline-flex items-center rounded-lg overflow-hidden border border-borderBright bg-panel/90">
+        <button id="syncPillBtn" onclick="refreshData(true)" title="Click to refresh data from API"
+          class="inline-flex items-center gap-2 px-2.5 py-1.5 font-mono text-[11px] font-bold text-slate-100 hover:bg-cardHover transition cursor-pointer">
+          <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_8px_#f59e0b] pulse-dot"></span>
+          <span id="syncText">FALLBACK SNAPSHOT</span>
+        </button>
+        <button onclick="openModal('modalApi')" title="Configure Live Apps Script /exec API URL"
+          class="px-2 py-1.5 border-l border-borderBright bg-[#071222] hover:bg-cardHover text-sky-400 font-mono text-[10px] font-bold uppercase inline-flex items-center gap-1 transition cursor-pointer">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+          </svg>
+          API
+        </button>
+      </div>
+
+      <!-- Optional Editor Mode Gate Button -->
+      <button id="editorModeBtn" onclick="handleEditorModeClick()"
+        class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-card hover:bg-cardHover border border-borderBright hover:border-sky-400 text-slate-200 font-mono text-[11px] font-bold uppercase transition cursor-pointer">
+        <svg id="editorLockIcon" class="w-3.5 h-3.5 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+        <span id="editorModeLbl">EDITOR MODE</span>
+      </button>
+
+      <!-- Live PHT Clock -->
+      <div class="hidden sm:block text-right pr-2.5 border-r border-borderDim">
+        <div id="liveClock" class="font-mono tabular text-sm font-bold text-slate-100 leading-tight">--:--:-- --</div>
+        <div id="liveDate" class="font-mono text-[10px] text-slate-400 uppercase tracking-wider">LOADING PHT...</div>
+      </div>
+
+      <!-- Compliance Status Pill -->
+      <div id="complianceBox" class="min-w-[116px] px-3 py-1 rounded-lg text-center border transition-all bg-slate-100 text-slate-900 border-white">
+        <div class="text-[9px] font-bold tracking-[0.12em] uppercase opacity-80 leading-none">COMPLIANCE STATUS</div>
+        <div id="complianceVal" class="font-mono text-xs font-extrabold tracking-widest uppercase mt-0.5">INIT</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       PM INTELLIGENCE TICKER STRIP
+       ===================================================================== -->
+  <div id="intelStrip" class="bg-gradient-to-r from-[#1b1608] via-[#141926] to-[#0a1426] border-b border-amber-500/35 px-4 py-1.5 flex items-center gap-2.5 text-xs overflow-hidden">
+    <div class="inline-flex items-center gap-1.5 font-mono text-[11px] font-extrabold tracking-wider uppercase text-amber-400 shrink-0">
+      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+        <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+      </svg>
+      <span>PM INTELLIGENCE</span>
+    </div>
+    <span id="tickerBadge" class="px-2 py-0.5 rounded font-mono text-[10px] font-extrabold uppercase shrink-0 bg-red-600 text-white">
+      7 OVERDUE
+    </span>
+    <div id="tickerText" class="text-amber-200 font-medium truncate">
+      Initializing governance telemetry...
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MAIN DASHBOARD SHELL
+       ===================================================================== -->
+  <main class="max-w-[1580px] mx-auto px-3 sm:px-4 mt-3.5 space-y-3">
+
+    <!-- 1. FILTER & ACTION TOOLBAR -->
+    <section class="bg-panel border border-borderDim rounded-xl p-3 flex flex-wrap items-end justify-between gap-3 shadow-md">
+      <div class="flex flex-wrap items-end gap-2.5 flex-1">
+        <div class="flex flex-col gap-1 min-w-[155px] flex-1 max-w-[230px]">
+          <label class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Project Scope</label>
+          <select id="fProject" onchange="renderAll()" class="bg-inputBg border border-borderBright rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-cyanAccent"></select>
+        </div>
+        <div class="flex flex-col gap-1 min-w-[130px] flex-1 max-w-[175px]">
+          <label class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Governance Layer</label>
+          <select id="fLayer" onchange="renderAll()" class="bg-inputBg border border-borderBright rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-cyanAccent">
+            <option value="ALL">All Layers</option>
+            <option value="Operations">Operations</option>
+            <option value="TWG">TWG</option>
+            <option value="Management">Management</option>
+            <option value="Contract/TOR">Contract/TOR</option>
+          </select>
+        </div>
+        <div class="flex flex-col gap-1 min-w-[130px] flex-1 max-w-[175px]">
+          <label class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Category</label>
+          <select id="fCategory" onchange="renderAll()" class="bg-inputBg border border-borderBright rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-cyanAccent">
+            <option value="ALL">All Categories</option>
+            <option value="Meeting">Meeting</option>
+            <option value="Milestone">Milestone</option>
+            <option value="Maintenance">Maintenance</option>
+            <option value="Training">Training</option>
+            <option value="Review/Audit">Review/Audit</option>
+            <option value="Warranty">Warranty</option>
+            <option value="Reporting">Reporting</option>
+          </select>
+        </div>
+        <div class="flex flex-col gap-1 min-w-[125px] flex-1 max-w-[165px]">
+          <label class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Status</label>
+          <select id="fStatus" onchange="renderAll()" class="bg-inputBg border border-borderBright rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-cyanAccent">
+            <option value="ALL">All Statuses</option>
+            <option value="Overdue">Overdue</option>
+            <option value="Scheduled">Scheduled</option>
+            <option value="Done">Done</option>
+            <option value="Planned">Planned (Pending NTP)</option>
+          </select>
+        </div>
+        <div class="flex flex-col gap-1 min-w-[180px] flex-1 max-w-[260px]">
+          <label class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Search</label>
+          <input id="fSearch" type="text" oninput="renderAll()" placeholder="Activity, deliverable, asset, criterion..."
+            class="bg-inputBg border border-borderBright rounded-lg px-2.5 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-cyanAccent" />
+        </div>
+        <button onclick="resetFilters()"
+          class="px-3 py-1.5 rounded-lg bg-card hover:bg-cardHover border border-borderBright hover:border-cyanAccent text-slate-200 font-mono text-[11px] font-bold uppercase transition cursor-pointer">
+          Reset
+        </button>
+      </div>
+
+      <!-- Editor Action Buttons (Hidden in Read-Only Mode; NO Google Sheet Link Exposed) -->
+      <div id="editorActionsBar" class="hidden flex-wrap items-center gap-2 pt-2 xl:pt-0 border-t xl:border-t-0 border-borderDim w-full xl:w-auto">
+        <button onclick="openModal('modalEvent')"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-400 hover:text-slate-950 border border-sky-400 text-sky-200 font-mono text-[11px] font-bold uppercase transition cursor-pointer">
+          + Event
+        </button>
+        <button onclick="openModal('modalSla')"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-400 hover:text-slate-950 border border-sky-400 text-sky-200 font-mono text-[11px] font-bold uppercase transition cursor-pointer">
+          + SLA Log
+        </button>
+        <button onclick="openModal('modalKpi')"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-400 hover:text-slate-950 border border-sky-400 text-sky-200 font-mono text-[11px] font-bold uppercase transition cursor-pointer">
+          + KPI Score
+        </button>
+        <button onclick="lockEditorMode()"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-red-500/15 hover:bg-red-600 hover:text-white border border-red-500/50 text-red-300 font-mono text-[11px] font-bold uppercase transition cursor-pointer">
+          Lock Editor
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. 6-TILE EXECUTIVE KPI STRIP -->
+    <section id="kpiStrip" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5"></section>
+
+    <!-- 3. 2-COLUMN OPS GRID -->
+    <section class="ops-grid space-y-3 xl:space-y-0">
+
+      <!-- LEFT MAIN COLUMN -->
+      <div class="space-y-3 min-w-0">
+
+        <!-- Active Portfolio Telemetry Panel -->
+        <div class="bg-panel border border-borderDim rounded-xl overflow-hidden shadow-md">
+          <div class="bg-gradient-to-r from-[#0d203d] to-[#0a172b] border-b border-borderDim px-3.5 py-2 flex items-center justify-between gap-2">
+            <div class="inline-flex items-center gap-2 text-xs font-extrabold tracking-wider uppercase text-sky-400">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+                <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+              </svg>
+              Active Portfolio Telemetry
+            </div>
+            <span id="portfolioFilterNote" class="font-mono text-[10px] text-slate-400 uppercase">CLICK CARD TO ISOLATE PROJECT</span>
+          </div>
+          <div id="projectCardsGrid" class="p-3 grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+
+        <!-- 5-Tab Operational Module Panel -->
+        <div class="bg-panel border border-borderDim rounded-xl overflow-hidden shadow-md">
+          <div class="bg-[#071120] border-b border-borderDim px-2.5 py-2 flex flex-wrap gap-1.5">
+            <button data-tab="tabCal" onclick="switchTab('tabCal')" class="mod-tab-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border font-mono text-[11px] font-bold uppercase transition cursor-pointer">
+              Master Calendar
+            </button>
+            <button data-tab="tabSched" onclick="switchTab('tabSched')" class="mod-tab-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border font-mono text-[11px] font-bold uppercase transition cursor-pointer">
+              Schedule Log
+            </button>
+            <button data-tab="tabProd" onclick="switchTab('tabProd')" class="mod-tab-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border font-mono text-[11px] font-bold uppercase transition cursor-pointer">
+              Production Pacing
+            </button>
+            <button data-tab="tabSla" onclick="switchTab('tabSla')" class="mod-tab-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border font-mono text-[11px] font-bold uppercase transition cursor-pointer">
+              SLA &amp; Downtime
+            </button>
+            <button data-tab="tabKpi" onclick="switchTab('tabKpi')" class="mod-tab-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border font-mono text-[11px] font-bold uppercase transition cursor-pointer">
+              Supplier KPI Scorecard
+            </button>
+          </div>
+
+          <div class="p-3.5">
+            <!-- TAB 1: MASTER CALENDAR -->
+            <div id="tabCal" class="mod-tab-panel">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div id="calMonthLabel" class="font-mono text-base font-extrabold uppercase tracking-wider text-slate-100">DECEMBER 2026</div>
+                <div class="flex items-center gap-1.5">
+                  <button onclick="shiftMonth(-1)" class="px-2.5 py-1 rounded-lg bg-card hover:bg-cardHover border border-borderBright text-slate-200 font-mono text-[11px] font-bold uppercase cursor-pointer">◀ Prev</button>
+                  <button onclick="goToday()" class="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-400 hover:text-slate-950 border border-sky-400 text-sky-200 font-mono text-[11px] font-bold uppercase cursor-pointer">Today</button>
+                  <button onclick="shiftMonth(1)" class="px-2.5 py-1 rounded-lg bg-card hover:bg-cardHover border border-borderBright text-slate-200 font-mono text-[11px] font-bold uppercase cursor-pointer">Next ▶</button>
+                </div>
+              </div>
+              <div id="calGrid" class="cal-grid"></div>
+            </div>
+
+            <!-- TAB 2: SCHEDULE LOG -->
+            <div id="tabSched" class="mod-tab-panel hidden">
+              <div class="overflow-x-auto">
+                <table id="schedTable" class="w-full text-left border-collapse text-xs"></table>
+              </div>
+            </div>
+
+            <!-- TAB 3: PRODUCTION PACING -->
+            <div id="tabProd" class="mod-tab-panel hidden">
+              <div class="overflow-x-auto">
+                <table id="prodTable" class="w-full text-left border-collapse text-xs"></table>
+              </div>
+            </div>
+
+            <!-- TAB 4: SLA & DOWNTIME -->
+            <div id="tabSla" class="mod-tab-panel hidden space-y-3">
+              <div id="slaSummaryBar" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+              <div class="overflow-x-auto">
+                <table id="slaTable" class="w-full text-left border-collapse text-xs"></table>
+              </div>
+            </div>
+
+            <!-- TAB 5: SUPPLIER KPI SCORECARD -->
+            <div id="tabKpi" class="mod-tab-panel hidden">
+              <div class="overflow-x-auto">
+                <table id="kpiTable" class="w-full text-left border-collapse text-xs"></table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT BI INTELLIGENCE RAIL (350px) -->
+      <aside class="space-y-3 min-w-0">
+
+        <!-- 1. Schedule Distribution Donut Chart (SVG) -->
+        <div class="bg-panel border border-borderDim rounded-xl overflow-hidden shadow-md">
+          <div class="bg-gradient-to-r from-[#0d203d] to-[#0a172b] border-b border-borderDim px-3.5 py-2 flex items-center justify-between">
+            <span class="text-xs font-extrabold tracking-wider uppercase text-sky-400">Schedule Distribution</span>
+            <span id="donutTotalLbl" class="font-mono text-[10px] text-slate-400">64 TOTAL</span>
+          </div>
+          <div id="donutBox" class="p-3.5 flex items-center gap-4"></div>
+        </div>
+
+        <!-- 2. Schedule by Governance Layer (Horizontal Stacked Bar Chart) -->
+        <div class="bg-panel border border-borderDim rounded-xl overflow-hidden shadow-md">
+          <div class="bg-gradient-to-r from-[#0d203d] to-[#0a172b] border-b border-borderDim px-3.5 py-2 flex items-center justify-between">
+            <span class="text-xs font-extrabold tracking-wider uppercase text-sky-400">Schedule by Layer</span>
+            <span class="font-mono text-[10px] text-slate-400">STACKED BI</span>
+          </div>
+          <div id="layerStackedBars" class="p-3.5 space-y-2.5"></div>
+        </div>
+
+        <!-- 3. Priority Action Queue -->
+        <div class="bg-panel border border-borderDim rounded-xl overflow-hidden shadow-md">
+          <div class="bg-gradient-to-r from-[#0d203d] to-[#0a172b] border-b border-borderDim px-3.5 py-2 flex items-center justify-between">
+            <span class="text-xs font-extrabold tracking-wider uppercase text-sky-400">Priority Action Queue</span>
+            <span id="queueCount" class="font-mono text-[10px] text-slate-400">OVERDUE + 14D</span>
+          </div>
+          <div id="actionQueue" class="p-3 space-y-2 max-h-[340px] overflow-y-auto"></div>
+        </div>
+
+        <!-- 4. Contract & Warranty Watch -->
+        <div class="bg-panel border border-borderDim rounded-xl overflow-hidden shadow-md">
+          <div class="bg-gradient-to-r from-[#0d203d] to-[#0a172b] border-b border-borderDim px-3.5 py-2 flex items-center justify-between">
+            <span class="text-xs font-extrabold tracking-wider uppercase text-sky-400">Contract &amp; Warranty Watch</span>
+            <span class="font-mono text-[10px] text-slate-400">TOR ANCHORS</span>
+          </div>
+          <div id="warrantyWatch" class="p-3 space-y-2"></div>
+        </div>
+
+      </aside>
+    </section>
+  </main>
+
+  <!-- =====================================================================
+       MODALS (NO alert() / prompt() / confirm())
+       ===================================================================== -->
+
+  <!-- Modal: API Connection Settings -->
+  <div id="modalApi" class="fixed inset-0 bg-[#030812]/80 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+    <div class="bg-panel border border-borderBright rounded-xl max-w-lg w-full overflow-hidden shadow-2xl">
+      <div class="bg-[#0d203d] border-b border-borderDim px-4 py-3 flex items-center justify-between">
+        <h3 class="text-xs font-extrabold tracking-wider uppercase text-sky-400">Standalone Apps Script API Connection</h3>
+        <button onclick="closeModal('modalApi')" class="text-slate-400 hover:text-white text-xl leading-none cursor-pointer">&times;</button>
+      </div>
+      <div class="p-4 space-y-3 text-xs">
+        <p class="text-slate-300 leading-relaxed">
+          Paste your standalone Google Apps Script Web App <span class="font-mono text-sky-300">/exec</span> URL below (or pass <span class="font-mono text-sky-300">?api=YOUR_URL</span> in the address bar). Saved locally in your browser.
+        </p>
+        <div>
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Apps Script /exec URL</label>
+          <input id="apiUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec"
+            class="w-full bg-inputBg border border-borderBright rounded-lg px-3 py-2 font-mono text-xs text-slate-100 focus:outline-none focus:border-cyanAccent" />
+        </div>
+        <div id="apiTestStatus" class="hidden rounded-lg px-3 py-2 font-mono text-[11px] border"></div>
+      </div>
+      <div class="px-4 py-3 bg-inputBg border-t border-borderDim flex items-center justify-between gap-2">
+        <button onclick="clearSavedApiUrl()" class="px-3 py-1.5 rounded-lg bg-card hover:bg-cardHover border border-borderBright text-slate-300 font-mono text-[11px] font-bold uppercase cursor-pointer">
+          Use Fallback
+        </button>
+        <div class="flex items-center gap-2">
+          <button onclick="closeModal('modalApi')" class="px-3 py-1.5 rounded-lg bg-card hover:bg-cardHover border border-borderBright text-slate-200 font-mono text-[11px] font-bold uppercase cursor-pointer">Cancel</button>
+          <button onclick="saveAndTestApiUrl()" class="px-3.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-mono text-[11px] font-bold uppercase cursor-pointer">Save &amp; Test</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Operations Gate (Editor Mode Login) -->
+  <div id="modalEditorGate" class="fixed inset-0 bg-[#030812]/80 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+    <div class="bg-panel border border-borderBright rounded-xl max-w-md w-full overflow-hidden shadow-2xl">
+      <div class="bg-gradient-to-r from-[#091d42] to-[#071633] border-b border-borderDim px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-sky-500/20 border border-sky-400/60 grid place-items-center text-sky-400">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-xs font-extrabold tracking-wider uppercase text-slate-100">Operations Gate</h3>
+            <p class="text-[10px] font-mono text-sky-400 uppercase">Unlock Editor Write Actions</p>
+          </div>
+        </div>
+        <button onclick="closeModal('modalEditorGate')" class="text-slate-400 hover:text-white text-xl leading-none cursor-pointer">&times;</button>
+      </div>
+      <form onsubmit="submitEditorLogin(event)" class="p-4 space-y-3 text-xs">
+        <p class="text-slate-400">Read-only viewing requires no login. Authenticate with your registered editor email and access code to commit updates to the private Sheet.</p>
+        <div id="gateErr" class="hidden rounded-lg bg-red-500/15 border border-red-500/50 text-red-300 px-3 py-2 font-mono text-[11px]"></div>
+        <div>
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Registered Email</label>
+          <input id="gateEmail" type="email" required placeholder="name@gmail.com"
+            class="w-full bg-inputBg border border-borderBright rounded-lg px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-cyanAccent" />
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Access Code</label>
+          <input id="gatePass" type="password" required placeholder="Enter assigned passcode"
+            class="w-full bg-inputBg border border-borderBright rounded-lg px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-cyanAccent" />
+        </div>
+        <button type="submit" id="gateSubmitBtn"
+          class="w-full py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-mono text-xs font-bold uppercase tracking-wider transition cursor-pointer">
+          Verify &amp; Unlock Editor
+        </button>
+        <div id="demoEditorWrap" class="pt-2 border-t border-borderDim text-center">
+          <button type="button" onclick="enableDemoEditor()"
+            class="w-full py-2 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/50 text-emerald-300 font-mono text-[11px] font-bold uppercase transition cursor-pointer">
+            Try Demo Editor (In-Memory Preview)
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Activity Telemetry Detail -->
+  <div id="modalDetail" class="fixed inset-0 bg-[#030812]/80 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+    <div class="bg-panel border border-borderBright rounded-xl max-w-lg w-full overflow-hidden shadow-2xl">
+      <div class="bg-[#0d203d] border-b border-borderDim px-4 py-3 flex items-center justify-between">
+        <h3 id="detTitle" class="text-xs font-extrabold tracking-wider uppercase text-sky-400">Activity Telemetry</h3>
+        <button onclick="closeModal('modalDetail')" class="text-slate-400 hover:text-white text-xl leading-none cursor-pointer">&times;</button>
+      </div>
+      <div id="detBody" class="p-4 text-xs space-y-2 leading-relaxed"></div>
+      <div id="detFoot" class="px-4 py-3 bg-inputBg border-t border-borderDim flex justify-end gap-2"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Add Schedule Event -->
+  <div id="modalEvent" class="fixed inset-0 bg-[#030812]/80 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+    <div class="bg-panel border border-borderBright rounded-xl max-w-lg w-full overflow-hidden shadow-2xl">
+      <div class="bg-[#0d203d] border-b border-borderDim px-4 py-3 flex items-center justify-between">
+        <h3 class="text-xs font-extrabold tracking-wider uppercase text-sky-400">Log Schedule Activity</h3>
+        <button onclick="closeModal('modalEvent')" class="text-slate-400 hover:text-white text-xl leading-none cursor-pointer">&times;</button>
+      </div>
+      <div class="p-4 space-y-2.5 text-xs">
+        <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Project</label><select id="evProj" class="w-full bg-inputBg border border-borderBright rounded-lg px-2.5 py-1.5 text-slate-100"></select></div>
+        <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Activity Name</label><input id="evAct" placeholder="e.g., Q1 Preventive Maintenance Check" class="w-full bg-inputBg border border-borderBright rounded-lg px-2.5 py-1.5 text-slate-100" /></div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Layer</label><select id="evLayer" class="w-full bg-inputBg border border-borderBright rounded-lg px-2.5 py-1.5 text-slate-100"><option>Operations</option><option>TWG</option><option>Management</option><option>Contract/TOR</option></select></div>
+          <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Category</label><select id="evCat" class="w-full bg-inputBg border border-borderBright rounded-lg px-2.5 py-1.5 text-slate-100"><option>Meeting</option><option>Milestone</option><option>Maintenance</option><option>Training</option><option>Review/Audit</option><option>Warranty</option><option>Reporting</option></select></div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Frequency</label><select id="evFreq" class="w-full bg-inputBg border border-borderBright rounded-lg px-2.5 py-1.5 text-slate-100"><option>One-Time</option><option>Weekly</option><option>Monthly</option><option>Quarterly</option><option>Semi-Annual</option><option>Annual</option></select></div>
+          <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Target Date</label><input id="evDate" type="date" class="w-full bg-inputBg border border-borderBright rounded-lg px-2.5 py-1.5 text-slate-100" /></div>
+        </div>
+        <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Participants</label><input id="evPart" placeholder="e.g., QCDRRMD EOC, ITDD, Supplier" class="w-full bg-inputBg border border-borderBright rounded-lg px-2.5 py-1.5 text-slate-100" /></div>
+        <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Deliverable / Agenda</label><input id="evDeliv" placeholder="e.g., Validated Maintenance Report" class="w-full bg-inputBg border border-borderBright rounded-lg px-2.5 py-1.5 text-slate-100" /></div>
+      </div>
+      <div class="px-4 py-3 bg-inputBg border-t border-borderDim flex justify-end gap-2">
+        <button onclick="closeModal('modalEvent')" class="px-3 py-1.5 rounded-lg bg-card border border-borderBright text-slate-200 font-mono text-[11px] font-bold uppercase cursor-pointer">Cancel</button>
+        <button onclick="submitEvent()" class="px-3.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-mono text-[11px] font-bold uppercase cursor-pointer">Commit Event</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Add SLA Ticket -->
+  <div id="modalSla" class="fixed inset-0 bg-[#030812]/80 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+    <div class="bg-panel border border-borderBright rounded-xl max-w-lg w-full overflow-hidden shadow-2xl">
+      <div class="bg-[#0d203d] border-b border-borderDim px-4 py-3 flex items-center justify-between">
+        <h3 class="text-xs font-extrabold tracking-wider uppercase text-sky-400">Log SLA / Downtime Incident</h3>
+        <button onclick="closeModal('modalSla')" class="text-slate-400 hover:text-white text-xl leading-none cursor-pointer">&times;</button>
+      </div>
+      <div class="p-4 space-y-2.5 text-xs">
+        <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Project</label><select id="slaProj" class="w-full bg-inputBg border border-borderBright rounded-lg px-2.5 py-1.5 text-slate-100"></select></div>
+        <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Asset / Sensor / Site</label><input id="slaAsset" placeholder="e.g., Station QC-04 (AWS)" class="w-full bg-inputBg border border-borderBright rounded-lg px-2.5 py-1.5 text-slate-100" /></div>
+        <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Issue Description</label><input id="slaIssue" placeholder="Describe outage or fault" class="w-full bg-inputBg border border-borderBright rounded-lg px-2.5 py-1.5 text-slate-100" /></div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Reported</label><input id="slaRep" type="datetime-local" class="w-full bg-inputBg border border-borderBright rounded-lg px-2 py-1.5 text-slate-100" /></div>
+          <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Acknowledged</label><input id="slaAck" type="datetime-local" class="w-full bg-inputBg border border-borderBright rounded-lg px-2 py-1.5 text-slate-100" /></div>
+          <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Resolved</label><input id="slaRes" type="datetime-local" class="w-full bg-inputBg border border-borderBright rounded-lg px-2 py-1.5 text-slate-100" /></div>
+        </div>
+        <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Remarks</label><input id="slaRem" placeholder="Root cause or follow-up" class="w-full bg-inputBg border border-borderBright rounded-lg px-2.5 py-1.5 text-slate-100" /></div>
+      </div>
+      <div class="px-4 py-3 bg-inputBg border-t border-borderDim flex justify-end gap-2">
+        <button onclick="closeModal('modalSla')" class="px-3 py-1.5 rounded-lg bg-card border border-borderBright text-slate-200 font-mono text-[11px] font-bold uppercase cursor-pointer">Cancel</button>
+        <button onclick="submitSla()" class="px-3.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-mono text-[11px] font-bold uppercase cursor-pointer">Log Ticket</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Update Production Quantity (Custom Modal replacing prompt()) -->
+  <div id="modalProdQty" class="fixed inset-0 bg-[#030812]/80 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+    <div class="bg-panel border border-borderBright rounded-xl max-w-md w-full overflow-hidden shadow-2xl">
+      <div class="bg-[#0d203d] border-b border-borderDim px-4 py-3 flex items-center justify-between">
+        <h3 class="text-xs font-extrabold tracking-wider uppercase text-sky-400">Update Production Quantity</h3>
+        <button onclick="closeModal('modalProdQty')" class="text-slate-400 hover:text-white text-xl leading-none cursor-pointer">&times;</button>
+      </div>
+      <div class="p-4 space-y-3 text-xs">
+        <div id="prodQtyTitle" class="font-semibold text-slate-100"></div>
+        <input type="hidden" id="prodQtyItemId" />
+        <div>
+          <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Actual Completed Quantity</label>
+          <input id="prodQtyInput" type="number" min="0" step="1" class="w-full bg-inputBg border border-borderBright rounded-lg px-3 py-2 font-mono text-sm text-slate-100 focus:outline-none focus:border-cyanAccent" />
+        </div>
+      </div>
+      <div class="px-4 py-3 bg-inputBg border-t border-borderDim flex justify-end gap-2">
+        <button onclick="closeModal('modalProdQty')" class="px-3 py-1.5 rounded-lg bg-card border border-borderBright text-slate-200 font-mono text-[11px] font-bold uppercase cursor-pointer">Cancel</button>
+        <button onclick="submitProdQty()" class="px-3.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-mono text-[11px] font-bold uppercase cursor-pointer">Save Quantity</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Add KPI Score -->
+  <div id="modalKpi" class="fixed inset-0 bg-[#030812]/80 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+    <div class="bg-panel border border-borderBright rounded-xl max-w-lg w-full overflow-hidden shadow-2xl">
+      <div class="bg-[#0d203d] border-b border-borderDim px-4 py-3 flex items-center justify-between">
+        <h3 class="text-xs font-extrabold tracking-wider uppercase text-sky-400">Record Supplier KPI Evaluation</h3>
+        <button onclick="closeModal('modalKpi')" class="text-slate-400 hover:text-white text-xl leading-none cursor-pointer">&times;</button>
+      </div>
+      <div class="p-4 space-y-2.5 text-xs">
+        <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Project</label><select id="kpiProj" class="w-full bg-inputBg border border-borderBright rounded-lg px-2.5 py-1.5 text-slate-100"></select></div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Review Period</label><input id="kpiPer" placeholder="e.g., 2026-Q4" class="w-full bg-inputBg border border-borderBright rounded-lg px-2.5 py-1.5 text-slate-100" /></div>
+          <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">KPI Category</label><select id="kpiCat" class="w-full bg-inputBg border border-borderBright rounded-lg px-2.5 py-1.5 text-slate-100"><option>Timeliness</option><option>Quality</option><option>SLA / Uptime</option><option>Responsiveness</option><option>Governance / Reporting</option></select></div>
+        </div>
+        <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Checklist Criterion</label><input id="kpiCrit" placeholder="e.g., Monthly Uptime Compliance" class="w-full bg-inputBg border border-borderBright rounded-lg px-2.5 py-1.5 text-slate-100" /></div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Weight (%)</label><input id="kpiWt" type="number" min="1" max="100" placeholder="25" class="w-full bg-inputBg border border-borderBright rounded-lg px-2.5 py-1.5 text-slate-100" /></div>
+          <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Actual Score (%)</label><input id="kpiSc" type="number" min="0" max="100" placeholder="92" class="w-full bg-inputBg border border-borderBright rounded-lg px-2.5 py-1.5 text-slate-100" /></div>
+        </div>
+        <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Target Standard</label><input id="kpiStd" placeholder="e.g., >=99% uptime per TOR" class="w-full bg-inputBg border border-borderBright rounded-lg px-2.5 py-1.5 text-slate-100" /></div>
+        <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Evaluator Notes</label><input id="kpiNotes" placeholder="Notes or audit reference" class="w-full bg-inputBg border border-borderBright rounded-lg px-2.5 py-1.5 text-slate-100" /></div>
+      </div>
+      <div class="px-4 py-3 bg-inputBg border-t border-borderDim flex justify-end gap-2">
+        <button onclick="closeModal('modalKpi')" class="px-3 py-1.5 rounded-lg bg-card border border-borderBright text-slate-200 font-mono text-[11px] font-bold uppercase cursor-pointer">Cancel</button>
+        <button onclick="submitKpi()" class="px-3.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-mono text-[11px] font-bold uppercase cursor-pointer">Commit KPI</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-[9999] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- =====================================================================
+       APPLICATION LOGIC, EMBEDDED FALLBACK SNAPSHOT & API CLIENT
+       ===================================================================== -->
+  <script>
+    /* ---------------------------------------------------------------------
+       1. API CONFIGURATION 
+       --------------------------------------------------------------------- */
+    const DEFAULT_API_URL = "https://script.google.com/macros/s/AKfycbwKzwEsjQm9e-849gzlNGqd5MH6an-aZYkVmS-qoENfFfEqnUSPm2zfSJEGF05C7cKNcA/exec";
+
+    /* ---------------------------------------------------------------------
+       2. EXACT EMBEDDED FALLBACK SNAPSHOT (64 Events, Sensitive Fields Stripped)
+       --------------------------------------------------------------------- */
+    function buildFallbackData() {
+      // Compact generator for all 64 exact schedule rows from Centralized Project Supplier Tracker Template-v2.xlsx
+      const p1 = "PRJ-01", p1Name = "Komunidad Monitoring System";
+      const p2 = "PRJ-02", p2Name = "Additional Sirens with Beacon Lights & Digital Handheld Radios";
+
+      const rawSched = [
+        // 42 Done items (PRJ-01)
+        ["EVT-001",p1,"TWG","Meeting","Small TWG Meeting & Service Request Review","Monthly","2026-01-19","2026-01-19","Done",0,"QCDRRMO TWG, Komunidad","Service request & uptime review"],
+        ["EVT-002",p1,"Operations","Reporting","Data Consolidation (Monthly)","Monthly","2026-01-26","2026-01-26","Done",0,"QCDRRMO EOC","Monthly telemetry & sensor log consolidation"],
+        ["EVT-003",p1,"Management","Meeting","Department Head & ITDD Alignment Meeting","Monthly","2026-01-27","2026-01-27","Done",0,"Dept Head, ITDD, PM","Executive alignment & blockers review"],
+        ["EVT-004",p1,"TWG","Meeting","Small TWG Meeting & Service Request Review","Monthly","2026-02-12","2026-02-12","Done",0,"QCDRRMO TWG, Komunidad","Service request & uptime review"],
+        ["EVT-005",p1,"Operations","Reporting","Data Consolidation (Monthly)","Monthly","2026-02-26","2026-02-26","Done",0,"QCDRRMO EOC","Monthly telemetry & sensor log consolidation"],
+        ["EVT-006",p1,"Management","Meeting","Department Head & ITDD Alignment Meeting","Monthly","2026-02-27","2026-02-27","Done",0,"Dept Head, ITDD, PM","Executive alignment & blockers review"],
+        ["EVT-007",p1,"TWG","Meeting","Small TWG Meeting & Service Request Review","Monthly","2026-03-12","2026-03-12","Done",0,"QCDRRMO TWG, Komunidad","Service request & uptime review"],
+        ["EVT-008",p1,"TWG","Training","Technical Training / Capacity Building (Session 1)","One-Time","2026-03-13","2026-03-13","Done",0,"EOC Operators, Komunidad","Platform navigation & alert configuration"],
+        ["EVT-009",p1,"TWG","Maintenance","Sensor Performance Assessment & Maintenance Validation","Quarterly","2026-03-13","2026-03-13","Done",0,"TWG, Komunidad Field Team","Q1 calibration & preventive maintenance report"],
+        ["EVT-010",p1,"TWG","Review/Audit","Quarterly Business Review Preparation","Quarterly","2026-03-13","2026-03-13","Done",0,"TWG, PM","Q1 QBR deck & SLA evidence validation"],
+        ["EVT-011",p1,"TWG","Training","Technical Training / Capacity Building (Session 2)","One-Time","2026-03-20","2026-03-20","Done",0,"EOC Operators, Komunidad","Sensor diagnostics & incident workflow"],
+        ["EVT-012",p1,"Operations","Reporting","Data Consolidation (Monthly)","Monthly","2026-03-26","2026-03-26","Done",0,"QCDRRMO EOC","Monthly telemetry & sensor log consolidation"],
+        ["EVT-013",p1,"TWG","Training","Technical Training / Capacity Building (Session 3)","One-Time","2026-03-27","2026-03-27","Done",0,"EOC Operators, Komunidad","Advanced reporting & API handover"],
+        ["EVT-014",p1,"Management","Meeting","Department Head & ITDD Alignment Meeting","Monthly","2026-03-27","2026-03-27","Done",0,"Dept Head, ITDD, PM","Executive alignment & blockers review"],
+        ["EVT-015",p1,"Management","Review/Audit","Quarterly Business Review (QBR) Meeting","Quarterly","2026-03-27","2026-03-27","Done",0,"Dept Head, TWG, Komunidad","Q1 formal SLA & KPI review"],
+        ["EVT-016",p1,"TWG","Meeting","Small TWG Meeting & Service Request Review","Monthly","2026-04-13","2026-04-15","Done",2,"QCDRRMO TWG, Komunidad","Service request & uptime review"],
+        ["EVT-017",p1,"Operations","Reporting","Data Consolidation (Monthly)","Monthly","2026-04-27","2026-04-27","Done",0,"QCDRRMO EOC","Monthly telemetry & sensor log consolidation"],
+        ["EVT-018",p1,"Management","Meeting","Department Head & ITDD Alignment Meeting","Monthly","2026-04-27","2026-04-27","Done",0,"Dept Head, ITDD, PM","Executive alignment & blockers review"],
+        ["EVT-019",p1,"TWG","Meeting","Small TWG Meeting & Service Request Review","Monthly","2026-05-12","2026-05-12","Done",0,"QCDRRMO TWG, Komunidad","Service request & uptime review"],
+        ["EVT-020",p1,"Operations","Reporting","Data Consolidation (Monthly)","Monthly","2026-05-26","2026-05-26","Done",0,"QCDRRMO EOC","Monthly telemetry & sensor log consolidation"],
+        ["EVT-021",p1,"Management","Meeting","Department Head & ITDD Alignment Meeting","Monthly","2026-05-27","2026-05-27","Done",0,"Dept Head, ITDD, PM","Executive alignment & blockers review"],
+        ["EVT-022",p1,"TWG","Meeting","Small TWG Meeting & Service Request Review","Monthly","2026-06-12","2026-06-12","Done",0,"QCDRRMO TWG, Komunidad","Service request & uptime review"],
+        ["EVT-023",p1,"TWG","Maintenance","Sensor Performance Assessment & Maintenance Validation","Quarterly","2026-06-12","2026-06-12","Done",0,"TWG, Komunidad Field Team","Q2 calibration & preventive maintenance report"],
+        ["EVT-024",p1,"TWG","Review/Audit","Quarterly Business Review Preparation","Quarterly","2026-06-15","2026-06-15","Done",0,"TWG, PM","Q2 QBR deck & SLA evidence validation"],
+        ["EVT-025",p1,"Operations","Reporting","Data Consolidation (Monthly)","Monthly","2026-06-26","2026-06-26","Done",0,"QCDRRMO EOC","Monthly telemetry & sensor log consolidation"],
+        ["EVT-026",p1,"Management","Meeting","Department Head & ITDD Alignment Meeting","Monthly","2026-06-26","2026-06-26","Done",0,"Dept Head, ITDD, PM","Executive alignment & blockers review"],
+        ["EVT-027",p1,"Management","Review/Audit","Quarterly Business Review (QBR) Meeting","Quarterly","2026-06-29","2026-06-29","Done",0,"Dept Head, TWG, Komunidad","Q2 formal SLA & KPI review"],
+        ["EVT-028",p1,"TWG","Meeting","Small TWG Meeting & Service Request Review","Monthly","2026-07-13","2026-07-13","Done",0,"QCDRRMO TWG, Komunidad","Service request & uptime review"],
+        ["EVT-029",p1,"Operations","Reporting","Data Consolidation (Monthly)","Monthly","2026-07-27","2026-07-27","Done",0,"QCDRRMO EOC","Monthly telemetry & sensor log consolidation"],
+        ["EVT-030",p1,"TWG","Meeting","Small TWG Meeting & Service Request Review","Monthly","2026-08-12","2026-08-14","Done",2,"QCDRRMO TWG, Komunidad","Service request & uptime review"],
+        ["EVT-031",p1,"Operations","Reporting","Data Consolidation (Monthly)","Monthly","2026-08-26","2026-08-26","Done",0,"QCDRRMO EOC","Monthly telemetry & sensor log consolidation"],
+        ["EVT-032",p1,"TWG","Meeting","Small TWG Meeting & Service Request Review","Monthly","2026-09-11","2026-09-11","Done",0,"QCDRRMO TWG, Komunidad","Service request & uptime review"],
+        ["EVT-033",p1,"TWG","Maintenance","Sensor Performance Assessment & Maintenance Validation","Quarterly","2026-09-14","2026-09-14","Done",0,"TWG, Komunidad Field Team","Q3 calibration & preventive maintenance report"],
+        ["EVT-034",p1,"TWG","Review/Audit","Quarterly Business Review Preparation","Quarterly","2026-09-14","2026-09-14","Done",0,"TWG, PM","Q3 QBR deck & SLA evidence validation"],
+        ["EVT-035",p1,"Operations","Reporting","Data Consolidation (Monthly)","Monthly","2026-09-25","2026-09-25","Done",0,"QCDRRMO EOC","Monthly telemetry & sensor log consolidation"],
+        ["EVT-036",p1,"Management","Meeting","Department Head & ITDD Alignment Meeting","Quarterly","2026-09-28","2026-09-28","Done",0,"Dept Head, ITDD, PM","Q3 executive alignment"],
+        ["EVT-037",p1,"Management","Review/Audit","Quarterly Business Review (QBR) Meeting","Quarterly","2026-09-28","2026-09-28","Done",0,"Dept Head, TWG, Komunidad","Q3 formal SLA & KPI review"],
+        ["EVT-038",p1,"TWG","Meeting","Small TWG Meeting & Service Request Review","Monthly","2026-10-12","2026-10-12","Done",0,"QCDRRMO TWG, Komunidad","Service request & uptime review"],
+        ["EVT-039",p1,"Operations","Reporting","Data Consolidation (Monthly)","Monthly","2026-10-26","2026-10-26","Done",0,"QCDRRMO EOC","Monthly telemetry & sensor log consolidation"],
+        ["EVT-040",p1,"Operations","Reporting","Weekly Monitoring & Sensor Uptime Tracking","Weekly","2026-11-04","2026-11-04","Done",0,"QCDRRMO EOC","Weekly uptime & packet health check"],
+        ["EVT-041",p1,"Operations","Reporting","Weekly Monitoring & Sensor Uptime Tracking","Weekly","2026-11-11","2026-11-11","Done",0,"QCDRRMO EOC","Weekly uptime & packet health check"],
+        ["EVT-042",p1,"TWG","Meeting","Small TWG Meeting & Service Request Review","Monthly","2026-11-12","2026-11-12","Done",0,"QCDRRMO TWG, Komunidad","Service request & uptime review"],
+        // 7 Overdue items (PRJ-01)
+        ["EVT-043",p1,"TWG","Review/Audit","Quarterly Business Review Preparation","Quarterly","2026-11-13","","Overdue",null,"TWG, PM","Q4 QBR deck & SLA evidence validation"],
+        ["EVT-044",p1,"Operations","Reporting","Weekly Monitoring & Sensor Uptime Tracking","Weekly","2026-11-18","","Overdue",null,"QCDRRMO EOC","Weekly uptime & packet health check"],
+        ["EVT-045",p1,"Operations","Reporting","Weekly Monitoring & Sensor Uptime Tracking","Weekly","2026-11-25","","Overdue",null,"QCDRRMO EOC","Weekly uptime & packet health check"],
+        ["EVT-046",p1,"Operations","Reporting","Data Consolidation (Monthly)","Monthly","2026-11-26","","Overdue",null,"QCDRRMO EOC","November telemetry consolidation"],
+        ["EVT-047",p1,"Operations","Reporting","Weekly Monitoring & Sensor Uptime Tracking","Weekly","2026-12-04","","Overdue",null,"QCDRRMO EOC","Weekly uptime & packet health check"],
+        ["EVT-048",p1,"Operations","Reporting","Weekly Monitoring & Sensor Uptime Tracking","Weekly","2026-12-11","","Overdue",null,"QCDRRMO EOC","Weekly uptime & packet health check"],
+        ["EVT-049",p1,"TWG","Meeting","Small TWG Meeting & Service Request Review","Monthly","2026-12-11","","Overdue",null,"QCDRRMO TWG, Komunidad","December service request & uptime review"],
+        // 5 Scheduled items (PRJ-01)
+        ["EVT-050",p1,"TWG","Maintenance","Sensor Performance Assessment & Maintenance Validation","Quarterly","2026-12-14","","Scheduled",null,"TWG, Komunidad Field Team","Q4 calibration & maintenance validation"],
+        ["EVT-051",p1,"Management","Meeting","Department Head & ITDD Alignment Meeting","Quarterly","2026-12-14","","Scheduled",null,"Dept Head, ITDD, PM","Q4 executive alignment"],
+        ["EVT-052",p1,"Management","Review/Audit","Quarterly Business Review (QBR) Meeting","Quarterly","2026-12-14","","Scheduled",null,"Dept Head, TWG, Komunidad","Q4 formal SLA & KPI review"],
+        ["EVT-053",p1,"Management","Review/Audit","Annual Performance Assessment","Annual","2026-12-15","","Scheduled",null,"Dept Head, TWG, PM","Year-end vendor performance sign-off"],
+        ["EVT-054",p1,"Operations","Reporting","Data Consolidation (Monthly)","Monthly","2026-12-25","","Scheduled",null,"QCDRRMO EOC","December telemetry consolidation"],
+        // 10 Planned items (PRJ-02, empty dates)
+        ["EVT-055",p2,"Contract/TOR","Milestone","Notice to Proceed (NTP), Kickoff & Site List Confirmation","One-Time","","","Planned",null,"QCDRRMD PM, Supplier","Signed NTP & confirmed 10-site matrix"],
+        ["EVT-056",p2,"Operations","Milestone","Site Survey, Polemast Readiness & Pre-Delivery Inspection","One-Time","","","Planned",null,"QCDRRMD EOC, Supplier","Signed site survey & polemast clearance"],
+        ["EVT-057",p2,"Operations","Milestone","Hardware Delivery & Spec Verification (Sirens, Radios, CMC4, Beacons)","One-Time","","","Planned",null,"Inspection Committee, Supplier","Warehouse inspection & serial number log"],
+        ["EVT-058",p2,"TWG","Milestone","Field Installation, UHF/Talos Integration & Silent Test Diagnostics","One-Time","","","Planned",null,"TWG, ITDD, Supplier","Commissioning & silent-test pass sheets"],
+        ["EVT-059",p2,"TWG","Training","2-Day End-Users Technical & Operations Training (8 hrs/day)","One-Time","","","Planned",null,"EOC Operators, Supplier","Attendance sheets & operator manuals"],
+        ["EVT-060",p2,"Contract/TOR","Milestone","Final Acceptance & Start of 1-Year Warranty Period","One-Time","","","Planned",null,"Dept Head, Inspection Team","Certificate of Final Acceptance & Warranty Cert"],
+        ["EVT-061",p2,"TWG","Maintenance","Q1 Warranty Check-In & Preventive Maintenance Validation","Quarterly","","","Planned",null,"TWG, Supplier","Q1 preventive maintenance validation log"],
+        ["EVT-062",p2,"TWG","Maintenance","Q2 Warranty Check-In & Preventive Maintenance Validation","Quarterly","","","Planned",null,"TWG, Supplier","Q2 preventive maintenance validation log"],
+        ["EVT-063",p2,"TWG","Maintenance","Q3 Warranty Check-In & Preventive Maintenance Validation","Quarterly","","","Planned",null,"TWG, Supplier","Q3 preventive maintenance validation log"],
+        ["EVT-064",p2,"Contract/TOR","Warranty","30-Day Pre-Warranty Expiry Hardware Audit & Closeout","One-Time","","","Planned",null,"TWG, PM, Supplier","Pre-expiry audit & warranty closeout sign-off"]
+      ];
+
+      return {
+        meta: {
+          today: "2026-12-14",
+          generatedAt: "2026-12-14T13:11:00+08:00",
+          source: "FALLBACK_SNAPSHOT",
+          version: "2.0-standalone"
+        },
+        projects: [
+          {
+            id: p1, name: p1Name, type: "Service/SLA", supplier: "Komunidad",
+            ntpDate: "2026-01-05", releaseDate: "2026-01-15", contractEnd: "2026-12-31", warrantyEnd: "2027-12-31",
+            warrantyDaysLeft: 382, torUptime: 0.99, maxRespHrs: 4, maxResHrs: 24,
+            status: "Active", lead: "QCDRRMO EOC / PM"
+          },
+          {
+            id: p2, name: p2Name, type: "Hybrid", supplier: "TBD (Pre-Award)",
+            ntpDate: "", releaseDate: "", contractEnd: "", warrantyEnd: "",
+            warrantyDaysLeft: null, torUptime: null, maxRespHrs: null, maxResHrs: null,
+            status: "Pipeline", lead: "QCDRRMD EOC / PM"
+          }
+        ],
+        schedule: rawSched.map(r => ({
+          id: r[0], projectId: r[1], projectName: r[1] === p1 ? p1Name : p2Name,
+          layer: r[2], category: r[3], activity: r[4], frequency: r[5],
+          targetDate: r[6], actualDate: r[7], status: r[8], variance: r[9],
+          participants: r[10], deliverable: r[11]
+        })),
+        slaLog: [
+          {
+            id: "TKT-001", projectId: p1, projectName: p1Name,
+            asset: "Station QC-04 (AWS)", issue: "Intermittent telemetry packet drop",
+            reportedDT: "2026-07-14 09:15", ackDT: "2026-07-14 11:00", resolvedDT: "2026-07-14 18:30",
+            respHrs: 1.75, downHrs: 9.25, respMet: "Yes", resMet: "Yes",
+            remarks: "SIM module reset remotely; within SLA"
+          },
+          {
+            id: "TKT-002", projectId: p1, projectName: p1Name,
+            asset: "Station QC-11 (Water Level)", issue: "Sensor offline >24h after heavy rain",
+            reportedDT: "2026-08-22 08:00", ackDT: "2026-08-22 14:30", resolvedDT: "2026-08-23 15:00",
+            respHrs: 6.5, downHrs: 31.0, respMet: "No", resMet: "No",
+            remarks: "Delayed acknowledgment & field visit — flagged in Q3 QBR"
+          },
+          {
+            id: "TKT-003", projectId: p1, projectName: p1Name,
+            asset: "Dashboard API Feed", issue: "Delayed 15-min rainfall refresh",
+            reportedDT: "2026-10-05 13:00", ackDT: "2026-10-05 14:15", resolvedDT: "2026-10-05 17:45",
+            respHrs: 1.25, downHrs: 4.75, respMet: "Yes", resMet: "Yes",
+            remarks: "Server patch applied by Komunidad dev team"
+          }
+        ],
+        production: [
+          { id: "PRD-001", projectId: p2, projectName: p2Name, deliverable: "High-Powered Digital Electronic Sirens (SB-2-4-112dB) w/ UHF Hytera, Junction Boxes & Polemast Install", unit: "lot", startDate: "", dueDate: "", targetQty: 10, actualQty: 6, actualPct: 0.60, expectedPct: null, variancePct: null, pacingStatus: "Pending NTP" },
+          { id: "PRD-002", projectId: p2, projectName: p2Name, deliverable: "Digital Handheld Radios for Siren Alarm Activation (Primary Comm Interface)", unit: "pcs", startDate: "", dueDate: "", targetQty: 10, actualQty: 0, actualPct: 0.0, expectedPct: null, variancePct: null, pacingStatus: "Pending NTP" },
+          { id: "PRD-003", projectId: p2, projectName: p2Name, deliverable: "CMC4 Manual Activation Controllers (RS485, Live PA & Silent Test)", unit: "pcs", startDate: "", dueDate: "", targetQty: 10, actualQty: 0, actualPct: 0.0, expectedPct: null, variancePct: null, pacingStatus: "Pending NTP" },
+          { id: "PRD-004", projectId: p2, projectName: p2Name, deliverable: "Comtel Smart RGB LED Beacons (Polemast, Solar, Battery, NEMA Box & Talos Integration)", unit: "pcs", startDate: "", dueDate: "", targetQty: 10, actualQty: 0, actualPct: 0.0, expectedPct: null, variancePct: null, pacingStatus: "Pending NTP" },
+          { id: "PRD-005", projectId: p2, projectName: p2Name, deliverable: "End-Users Technical & Operations Training (2 days x 8 hrs/day)", unit: "hrs", startDate: "", dueDate: "", targetQty: 16, actualQty: 0, actualPct: 0.0, expectedPct: null, variancePct: null, pacingStatus: "Pending NTP" }
+        ],
+        kpis: [
+          { id: "KPI-001", projectId: p1, projectName: p1Name, period: "2026-Q3", category: "SLA / Uptime", criterion: "Sensor & System Uptime Compliance", weight: 0.30, targetStd: ">=99% monthly uptime per TOR", score: 0.94, weightedScore: 0.282, band: "Excellent", notes: "Minor dip in Aug storm; recovered" },
+          { id: "KPI-002", projectId: p1, projectName: p1Name, period: "2026-Q3", category: "Responsiveness", criterion: "Incident Response & Resolution SLA", weight: 0.25, targetStd: "<=4h response / <=24h resolution", score: 0.80, weightedScore: 0.200, band: "Satisfactory", notes: "1 ticket exceeded 4h response in Aug" },
+          { id: "KPI-003", projectId: p1, projectName: p1Name, period: "2026-Q3", category: "Quality", criterion: "Preventive Maintenance & Data Accuracy", weight: 0.20, targetStd: "Zero unresolved calibration flags", score: 0.92, weightedScore: 0.184, band: "Excellent", notes: "Q3 maintenance reports validated" },
+          { id: "KPI-004", projectId: p1, projectName: p1Name, period: "2026-Q3", category: "Timeliness", criterion: "Submission of Monthly/Quarterly Reports", weight: 0.15, targetStd: "Submitted on or before W2 TWG", score: 0.95, weightedScore: 0.1425, band: "Excellent", notes: "Consistently submitted ahead of TWG" },
+          { id: "KPI-005", projectId: p1, projectName: p1Name, period: "2026-Q3", category: "Governance / Reporting", criterion: "TWG & QBR Participation / Action Closure", weight: 0.10, targetStd: "100% attendance & action tracking", score: 1.00, weightedScore: 0.100, band: "Excellent", notes: "Complete attendance by provider" },
+          { id: "KPI-006", projectId: p2, projectName: p2Name, period: "Rollout (60d)", category: "Timeliness", criterion: "Delivery & Installation Pacing vs 60-Day Schedule", weight: 0.35, targetStd: "Complete all 10 sites within 60 cal. days", score: null, weightedScore: null, band: "", notes: "Ready to score upon NTP rollout" },
+          { id: "KPI-007", projectId: p2, projectName: p2Name, period: "Rollout (60d)", category: "Quality", criterion: "Hardware & Technical Spec Conformance (Sirens/Radios/Beacons)", weight: 0.30, targetStd: "100% conformance to SB-2-4, UHF, IP66/65 & Talos specs", score: null, weightedScore: null, band: "", notes: "Verify during warehouse & site inspection" },
+          { id: "KPI-008", projectId: p2, projectName: p2Name, period: "Rollout (60d)", category: "Quality", criterion: "Testing, Commissioning & 16-Hr End-User Training", weight: 0.20, targetStd: "Pass silent-test, PA/beacon activation & 2-day training", score: null, weightedScore: null, band: "", notes: "Score at final commissioning gate" },
+          { id: "KPI-009", projectId: p2, projectName: p2Name, period: "Rollout (60d)", category: "Governance / Reporting", criterion: "Warranty SLA Readiness & Handover Documentation", weight: 0.15, targetStd: "Complete as-built logs, serial list, manuals & warranty cert", score: null, weightedScore: null, band: "", notes: "Finalize weights once TOR is signed" }
+        ]
+      };
+    }
+
+    /* ---------------------------------------------------------------------
+       3. RUNTIME STATE & HELPERS
+       --------------------------------------------------------------------- */
+    let DB = buildFallbackData();
+    let IS_LIVE_API = false;
+    let EDITOR_AUTH = null; // { email, pass, demo: boolean, name }
+    let ACTIVE_TAB = "tabCal";
+    let calYear = 2026;
+    let calMonth = 11; // December (0-indexed)
+
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    const pct = (v) => (v === null || v === undefined || isNaN(v)) ? "—" : (v * 100).toFixed(1) + "%";
+    const isEditor = () => Boolean(EDITOR_AUTH);
+    const isScoredKpi = (k) => k.score !== null && k.score !== undefined && k.weightedScore !== null && k.weightedScore !== undefined && String(k.band || "").trim() !== "";
+
+    function getActiveApiUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const fromQuery = params.get("api");
+      if (fromQuery && fromQuery.startsWith("http")) return fromQuery.trim();
+      try {
+        const saved = localStorage.getItem("qcdrrmd_pm_api_url");
+        if (saved && saved.startsWith("http")) return saved.trim();
+      } catch (e) {}
+      if (API_URL && API_URL.startsWith("http")) return API_URL.trim();
+      return "";
+    }
+
+    function daysBetween(isoA, isoB) {
+      if (!isoA || !isoB) return null;
+      const a = new Date(isoA + "T00:00:00");
+      const b = new Date(isoB + "T00:00:00");
+      return Math.round((b - a) / 86400000);
+    }
+
+    function showToast(msg, type = "info") {
+      const wrap = document.getElementById("toastContainer");
+      const styles = type === "error"
+        ? "border-red-500/70 text-red-200 bg-[#1f0c14]/95"
+        : type === "success"
+        ? "border-emerald-500/70 text-emerald-200 bg-[#0b1f17]/95"
+        : "border-sky-400/70 text-slate-100 bg-panel/95";
+      const dot = type === "error" ? "bg-red-500" : type === "success" ? "bg-emerald-400" : "bg-sky-400";
+      const el = document.createElement("div");
+      el.className = `pointer-events-auto border ${styles} backdrop-blur-md px-3.5 py-2 rounded-lg shadow-2xl font-mono text-xs flex items-center gap-2 transition-all duration-300`;
+      el.innerHTML = `<span class="w-2 h-2 rounded-full ${dot}"></span><span>${esc(msg)}</span>`;
+      wrap.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transform = "translateY(8px)";
+        setTimeout(() => el.remove(), 300);
+      }, 3400);
+    }
+
+    function startClock() {
+      const tick = () => {
+        const now = new Date();
+        try {
+          document.getElementById("liveClock").textContent = new Intl.DateTimeFormat("en-US", {
+            timeZone: "Asia/Manila", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true
+          }).format(now);
+          document.getElementById("liveDate").textContent = new Intl.DateTimeFormat("en-US", {
+            timeZone: "Asia/Manila", weekday: "short", month: "short", day: "2-digit", year: "numeric"
+          }).format(now) + " PHT";
+        } catch (e) {
+          document.getElementById("liveClock").textContent = now.toLocaleTimeString("en-US", { hour12: true });
+          document.getElementById("liveDate").textContent = now.toDateString() + " PHT";
+        }
+      };
+      tick();
+      setInterval(tick, 1000);
+    }
+
+    /* ---------------------------------------------------------------------
+       4. LIVE API FETCH (GET) & WRITE ENGINE (POST)
+       --------------------------------------------------------------------- */
+    function updateSyncPill(state) {
+      const dot = document.getElementById("syncDot");
+      const txt = document.getElementById("syncText");
+      if (state === "syncing") {
+        dot.className = "w-2 h-2 rounded-full bg-sky-400 shadow-[0_0_8px_#38bdf8] pulse-dot";
+        txt.textContent = "SYNCING API...";
+      } else if (state === "live") {
+        dot.className = "w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#22c55e] pulse-dot";
+        txt.textContent = "LIVE API";
+      } else {
+        dot.className = "w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_8px_#f59e0b] pulse-dot";
+        txt.textContent = "FALLBACK SNAPSHOT";
+      }
+    }
+
+    async function refreshData(userTriggered = false) {
+      const url = getActiveApiUrl();
+      if (!url) {
+        IS_LIVE_API = false;
+        updateSyncPill("fallback");
+        if (userTriggered) showToast("Using embedded fallback snapshot. Click API to connect a live /exec URL.", "info");
+        applyLoadedData(DB, false);
+        return;
+      }
+
+      updateSyncPill("syncing");
+      try {
+        // Simple GET request (no custom headers to avoid CORS preflight)
+        const res = await fetch(url, { method: "GET" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const json = await res.json();
+        if (!json || !Array.isArray(json.projects) || !Array.isArray(json.schedule)) {
+          throw new Error("Invalid JSON schema returned by API");
+        }
+        IS_LIVE_API = true;
+        DB = json;
+        updateSyncPill("live");
+        applyLoadedData(DB, true);
+        if (userTriggered) showToast("Live telemetry synced from standalone Apps Script API.", "success");
+      } catch (err) {
+        console.warn("API fetch failed, using fallback snapshot:", err);
+        IS_LIVE_API = false;
+        updateSyncPill("fallback");
+        applyLoadedData(DB, false);
+        if (userTriggered) showToast("API unreachable (" + err.message + "). Showing fallback snapshot.", "error");
+      }
+    }
+
+    function applyLoadedData(data, fromLive) {
+      if (data.meta && data.meta.today && !window._calInitialized) {
+        const [y, m] = data.meta.today.split("-").map(Number);
+        if (y && m) { calYear = y; calMonth = m - 1; }
+        window._calInitialized = true;
+      }
+      populateProjectDropdowns();
+      renderAll();
+    }
+
+    async function postApiAction(action, payload) {
+      if (!EDITOR_AUTH) {
+        showToast("Editor Mode is required for write actions.", "error");
+        return false;
+      }
+
+      // Demo / Fallback In-Memory Mutation
+      if (EDITOR_AUTH.demo || !IS_LIVE_API) {
+        simulateLocalWrite(action, payload);
+        renderAll();
+        return true;
+      }
+
+      const url = getActiveApiUrl();
+      updateSyncPill("syncing");
+      try {
+        // text/plain avoids CORS preflight with Google Apps Script doPost
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: action,
+            auth: { email: EDITOR_AUTH.email, pass: EDITOR_AUTH.pass },
+            payload: payload
+          })
+        });
+        const json = await res.json();
+        if (json.error) throw new Error(json.error);
+        if (json.projects && json.schedule) {
+          DB = json;
+        }
+        updateSyncPill("live");
+        populateProjectDropdowns();
+        renderAll();
+        showToast("Committed to private Google Sheet.", "success");
+        return true;
+      } catch (err) {
+        updateSyncPill(IS_LIVE_API ? "live" : "fallback");
+        showToast("Write failed: " + err.message, "error");
+        return false;
+      }
+    }
+
+    function simulateLocalWrite(action, payload) {
+      const today = (DB.meta && DB.meta.today) || "2026-12-14";
+      if (action === "markScheduleDone") {
+        const ev = DB.schedule.find(e => e.id === payload.eventId);
+        if (ev) {
+          ev.actualDate = payload.actualDate || today;
+          ev.status = "Done";
+          ev.variance = ev.targetDate ? daysBetween(ev.targetDate, ev.actualDate) : 0;
+          showToast(`[Demo] Marked ${ev.id} as Done (${ev.actualDate}).`, "success");
+        }
+      } else if (action === "addScheduleEvent") {
+        const nextNum = DB.schedule.length + 1;
+        const proj = DB.projects.find(p => p.id === payload.projectId);
+        const st = !payload.targetDate ? "Planned" : (payload.targetDate < today ? "Overdue" : "Scheduled");
+        DB.schedule.push({
+          id: "EVT-" + String(nextNum).padStart(3, "0"),
+          projectId: payload.projectId,
+          projectName: proj ? proj.name : payload.projectId,
+          layer: payload.layer, category: payload.category, activity: payload.activity,
+          frequency: payload.frequency, targetDate: payload.targetDate || "", actualDate: "",
+          status: st, variance: null, participants: payload.participants || "", deliverable: payload.deliverable || ""
+        });
+        showToast(`[Demo] Added schedule event EVT-${String(nextNum).padStart(3, "0")}.`, "success");
+      } else if (action === "addSlaTicket") {
+        const nextNum = DB.slaLog.length + 1;
+        const proj = DB.projects.find(p => p.id === payload.projectId);
+        const rH = (payload.reportedDT && payload.ackDT) ? Math.max(0, Number(((new Date(payload.ackDT) - new Date(payload.reportedDT)) / 3600000).toFixed(2))) : null;
+        const dH = (payload.reportedDT && payload.resolvedDT) ? Math.max(0, Number(((new Date(payload.resolvedDT) - new Date(payload.reportedDT)) / 3600000).toFixed(2))) : null;
+        const maxR = proj && proj.maxRespHrs ? proj.maxRespHrs : null;
+        const maxD = proj && proj.maxResHrs ? proj.maxResHrs : null;
+        DB.slaLog.push({
+          id: "TKT-" + String(nextNum).padStart(3, "0"),
+          projectId: payload.projectId, projectName: proj ? proj.name : payload.projectId,
+          asset: payload.asset, issue: payload.issue,
+          reportedDT: payload.reportedDT.replace("T", " "),
+          ackDT: (payload.ackDT || "").replace("T", " "),
+          resolvedDT: (payload.resolvedDT || "").replace("T", " "),
+          respHrs: rH, downHrs: dH,
+          respMet: rH === null ? "" : (maxR === null ? "Pending TOR" : (rH <= maxR ? "Yes" : "No")),
+          resMet: dH === null ? "" : (maxD === null ? "Pending TOR" : (dH <= maxD ? "Yes" : "No")),
+          remarks: payload.remarks || ""
+        });
+        showToast(`[Demo] Logged SLA ticket TKT-${String(nextNum).padStart(3, "0")}.`, "success");
+      } else if (action === "updateProductionQty") {
+        const item = DB.production.find(d => d.id === payload.itemId);
+        if (item) {
+          item.actualQty = Number(payload.newQty);
+          item.actualPct = item.targetQty > 0 ? item.actualQty / item.targetQty : 0;
+          if (item.actualPct >= 1) item.pacingStatus = "Completed";
+          showToast(`[Demo] Updated ${item.id} to ${item.actualQty}/${item.targetQty} ${item.unit}.`, "success");
+        }
+      } else if (action === "addKpiScore") {
+        const nextNum = DB.kpis.length + 1;
+        const proj = DB.projects.find(p => p.id === payload.projectId);
+        const w = Number(payload.weight) / 100;
+        const s = payload.score !== "" && payload.score !== null ? Number(payload.score) / 100 : null;
+        const band = s === null ? "" : (s >= 0.9 ? "Excellent" : s >= 0.8 ? "Satisfactory" : s >= 0.7 ? "Needs Improvement" : "Non-Compliant");
+        DB.kpis.push({
+          id: "KPI-" + String(nextNum).padStart(3, "0"),
+          projectId: payload.projectId, projectName: proj ? proj.name : payload.projectId,
+          period: payload.period || "2026-Q4", category: payload.category, criterion: payload.criterion,
+          weight: w, targetStd: payload.targetStd || "", score: s,
+          weightedScore: s !== null ? w * s : null, band: band, notes: payload.notes || ""
+        });
+        showToast(`[Demo] Recorded KPI-${String(nextNum).padStart(3, "0")}.`, "success");
+      }
+    }
+
+    /* ---------------------------------------------------------------------
+       5. API MODAL & EDITOR MODE GATE
+       --------------------------------------------------------------------- */
+    function openModal(id) {
+      if (id === "modalApi") {
+        document.getElementById("apiUrlInput").value = getActiveApiUrl();
+        document.getElementById("apiTestStatus").classList.add("hidden");
+      }
+      if (id === "modalEditorGate") {
+        document.getElementById("gateErr").classList.add("hidden");
+        document.getElementById("demoEditorWrap").style.display = IS_LIVE_API ? "none" : "block";
+      }
+      const el = document.getElementById(id);
+      el.classList.remove("hidden");
+      el.classList.add("flex");
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add("hidden");
+      el.classList.remove("flex");
+    }
+
+    async function saveAndTestApiUrl() {
+      const input = document.getElementById("apiUrlInput").value.trim();
+      const statusEl = document.getElementById("apiTestStatus");
+      if (!input || !input.startsWith("http")) {
+        statusEl.className = "rounded-lg px-3 py-2 font-mono text-[11px] border border-red-500/50 bg-red-500/15 text-red-300";
+        statusEl.textContent = "Please enter a valid https://... /exec URL.";
+        return;
+      }
+      statusEl.className = "rounded-lg px-3 py-2 font-mono text-[11px] border border-sky-400/50 bg-sky-500/15 text-sky-200";
+      statusEl.textContent = "Testing connection...";
+      try {
+        localStorage.setItem("qcdrrmd_pm_api_url", input);
+      } catch (e) {}
+      await refreshData(false);
+      if (IS_LIVE_API) {
+        statusEl.className = "rounded-lg px-3 py-2 font-mono text-[11px] border border-emerald-500/50 bg-emerald-500/15 text-emerald-300";
+        statusEl.textContent = "Connected! Live JSON telemetry loaded.";
+        setTimeout(() => closeModal("modalApi"), 900);
+      } else {
+        statusEl.className = "rounded-lg px-3 py-2 font-mono text-[11px] border border-red-500/50 bg-red-500/15 text-red-300";
+        statusEl.textContent = "Connection failed. Verify deployment is 'Execute as: Me' and 'Who has access: Anyone'.";
+      }
+    }
+
+    function clearSavedApiUrl() {
+      try { localStorage.removeItem("qcdrrmd_pm_api_url"); } catch (e) {}
+      DB = buildFallbackData();
+      IS_LIVE_API = false;
+      updateSyncPill("fallback");
+      applyLoadedData(DB, false);
+      closeModal("modalApi");
+      showToast("Switched back to embedded fallback snapshot.", "info");
+    }
+
+    function handleEditorModeClick() {
+      if (isEditor()) {
+        lockEditorMode();
+      } else {
+        openModal("modalEditorGate");
+      }
+    }
+
+    async function submitEditorLogin(ev) {
+      ev.preventDefault();
+      const email = document.getElementById("gateEmail").value.trim();
+      const pass = document.getElementById("gatePass").value.trim();
+      const errEl = document.getElementById("gateErr");
+      const btn = document.getElementById("gateSubmitBtn");
+      errEl.classList.add("hidden");
+
+      if (!IS_LIVE_API) {
+        errEl.textContent = "Live API is not connected. Click 'Try Demo Editor' below to test write actions in preview.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "VERIFYING...";
+      try {
+        const res = await fetch(getActiveApiUrl(), {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "verifyEditor", auth: { email, pass }, payload: {} })
+        });
+        const json = await res.json();
+        if (json.error) throw new Error(json.error);
+        EDITOR_AUTH = { email, pass, demo: false, name: (json.user && json.user.name) || email };
+        updateEditorUi();
+        closeModal("modalEditorGate");
+        renderAll();
+        showToast("Editor Mode unlocked (" + EDITOR_AUTH.name + ").", "success");
+      } catch (err) {
+        errEl.textContent = err.message || "Invalid email or access code.";
+        errEl.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Verify & Unlock Editor";
+      }
+    }
+
+    function enableDemoEditor() {
+      EDITOR_AUTH = { email: "demo@qcdrrmd.local", pass: "DEMO", demo: true, name: "Demo Editor" };
+      updateEditorUi();
+      closeModal("modalEditorGate");
+      renderAll();
+      showToast("Demo Editor unlocked — changes apply in memory.", "success");
+    }
+
+    function lockEditorMode() {
+      EDITOR_AUTH = null;
+      updateEditorUi();
+      renderAll();
+      showToast("Returned to Read-Only Viewer Mode.", "info");
+    }
+
+    function updateEditorUi() {
+      const btn = document.getElementById("editorModeBtn");
+      const lbl = document.getElementById("editorModeLbl");
+      const bar = document.getElementById("editorActionsBar");
+      if (isEditor()) {
+        btn.className = "inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400 text-emerald-200 font-mono text-[11px] font-bold uppercase transition cursor-pointer";
+        lbl.textContent = EDITOR_AUTH.demo ? "DEMO EDITOR" : "EDITOR ACTIVE";
+        bar.classList.remove("hidden");
+        bar.classList.add("flex");
+      } else {
+        btn.className = "inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-card hover:bg-cardHover border border-borderBright hover:border-sky-400 text-slate-200 font-mono text-[11px] font-bold uppercase transition cursor-pointer";
+        lbl.textContent = "EDITOR MODE";
+        bar.classList.add("hidden");
+        bar.classList.remove("flex");
+      }
+    }
+
+    /* ---------------------------------------------------------------------
+       6. FILTERING & CORE RENDER PIPELINE
+       --------------------------------------------------------------------- */
+    function populateProjectDropdowns() {
+      const prev = document.getElementById("fProject").value || "ALL";
+      const fSel = document.getElementById("fProject");
+      fSel.innerHTML = `<option value="ALL">All Projects (${DB.projects.length})</option>` +
+        DB.projects.map(p => `<option value="${esc(p.id)}">${esc(p.id)} — ${esc(p.name)}</option>`).join("");
+      fSel.value = [...fSel.options].some(o => o.value === prev) ? prev : "ALL";
+
+      const opts = DB.projects.map(p => `<option value="${esc(p.id)}">${esc(p.id)} — ${esc(p.name)}</option>`).join("");
+      ["evProj", "slaProj", "kpiProj"].forEach(id => { document.getElementById(id).innerHTML = opts; });
+    }
+
+    function getFiltered() {
+      const fp = document.getElementById("fProject").value || "ALL";
+      const fl = document.getElementById("fLayer").value || "ALL";
+      const fc = document.getElementById("fCategory").value || "ALL";
+      const fs = document.getElementById("fStatus").value || "ALL";
+      const q = (document.getElementById("fSearch").value || "").trim().toLowerCase();
+
+      const matchP = (pid) => fp === "ALL" || pid === fp;
+      const matchQ = (str) => !q || String(str || "").toLowerCase().includes(q);
+
+      return {
+        fp,
+        today: (DB.meta && DB.meta.today) || "2026-12-14",
+        projects: DB.projects.filter(p => matchP(p.id)),
+        schedule: DB.schedule.filter(e =>
+          matchP(e.projectId) &&
+          (fl === "ALL" || e.layer === fl) &&
+          (fc === "ALL" || e.category === fc) &&
+          (fs === "ALL" || e.status === fs) &&
+          matchQ(`${e.id} ${e.activity} ${e.deliverable} ${e.participants} ${e.projectName}`)
+        ),
+        sla: DB.slaLog.filter(t => matchP(t.projectId) && matchQ(`${t.id} ${t.asset} ${t.issue} ${t.remarks}`)),
+        prod: DB.production.filter(d => matchP(d.projectId) && matchQ(`${d.id} ${d.deliverable} ${d.pacingStatus}`)),
+        kpi: DB.kpis.filter(k => matchP(k.projectId) && matchQ(`${k.id} ${k.category} ${k.criterion} ${k.targetStd} ${k.notes}`))
+      };
+    }
+
+    function renderAll() {
+      const f = getFiltered();
+      renderComplianceAndTicker(f);
+      renderKpiStrip(f);
+      renderProjectCards(f.fp);
+      renderCalendar(f.schedule, f.today);
+      renderScheduleTable(f.schedule);
+      renderProdTable(f.prod);
+      renderSlaTable(f.sla);
+      renderKpiTable(f.kpi);
+      renderDonut(f.schedule);
+      renderLayerStackedBars(f.schedule);
+      renderActionQueue(f.schedule, f.today);
+      renderWarrantyWatch(f.projects, f.today);
+    }
+
+    function renderComplianceAndTicker(f) {
+      const overdue = f.schedule.filter(e => e.status === "Overdue");
+      const upcoming14 = f.schedule.filter(e => {
+        if (e.status !== "Scheduled" || !e.targetDate) return false;
+        const d = daysBetween(f.today, e.targetDate);
+        return d >= 0 && d <= 14;
+      });
+
+      const box = document.getElementById("complianceBox");
+      const val = document.getElementById("complianceVal");
+      const tBadge = document.getElementById("tickerBadge");
+      const tText = document.getElementById("tickerText");
+
+      if (overdue.length > 0) {
+        box.className = "min-w-[116px] px-3 py-1 rounded-lg text-center border border-red-400 bg-red-600 text-white shadow-[0_0_14px_rgba(239,68,68,0.45)]";
+        val.textContent = "ACTION REQ";
+        tBadge.className = "px-2 py-0.5 rounded font-mono text-[10px] font-extrabold uppercase shrink-0 bg-red-600 text-white";
+        tBadge.textContent = `${overdue.length} OVERDUE`;
+        const topOver = overdue.slice(0, 3).map(e => `[${e.projectId}] ${e.activity} (Due ${e.targetDate})`).join("  •  ");
+        tText.textContent = topOver + (upcoming14.length ? `   |   NEXT 14D: ${upcoming14.length} scheduled milestones` : "");
+      } else if (upcoming14.length > 0) {
+        box.className = "min-w-[116px] px-3 py-1 rounded-lg text-center border border-amber-300 bg-amber-500 text-slate-950";
+        val.textContent = "WATCH";
+        tBadge.className = "px-2 py-0.5 rounded font-mono text-[10px] font-extrabold uppercase shrink-0 bg-amber-500 text-slate-950";
+        tBadge.textContent = `${upcoming14.length} UPCOMING`;
+        tText.textContent = upcoming14.slice(0, 3).map(e => `[${e.projectId}] ${e.activity} (${e.targetDate})`).join("  •  ");
+      } else {
+        box.className = "min-w-[116px] px-3 py-1 rounded-lg text-center border border-slate-300 bg-slate-100 text-slate-900";
+        val.textContent = "NOMINAL";
+        tBadge.className = "px-2 py-0.5 rounded font-mono text-[10px] font-extrabold uppercase shrink-0 bg-emerald-500 text-slate-950";
+        tBadge.textContent = "ALL CLEAR";
+        tText.textContent = "Zero overdue deliverables. All active project schedules and supplier compliance logs nominal.";
+      }
+    }
+
+    function renderKpiStrip(f) {
+      const dated = f.schedule.filter(e => e.status !== "Planned");
+      const done = dated.filter(e => e.status === "Done").length;
+      const overdue = dated.filter(e => e.status === "Overdue").length;
+      const upcoming14 = dated.filter(e => e.status === "Scheduled" && e.targetDate && daysBetween(f.today, e.targetDate) >= 0 && daysBetween(f.today, e.targetDate) <= 14).length;
+      const schedPct = dated.length ? done / dated.length : null;
+
+      const gradedSla = f.sla.filter(t => t.respMet === "Yes" || t.respMet === "No");
+      const slaMet = gradedSla.filter(t => t.respMet === "Yes").length;
+      const slaPct = gradedSla.length ? slaMet / gradedSla.length : null;
+
+      const scoredKpi = f.kpi.filter(isScoredKpi);
+      const wtSum = scoredKpi.reduce((a, k) => a + k.weight, 0);
+      const kpiAvg = wtSum > 0 ? scoredKpi.reduce((a, k) => a + (k.weightedScore || 0), 0) / wtSum : null;
+
+      const tiles = [
+        { lbl: "Tracked Projects", val: f.projects.length, sub: `${f.projects.filter(p => p.status === "Active").length} ACTIVE / ${f.projects.filter(p => p.status === "Pipeline").length} PIPELINE`, bar: "bg-sky-400", valCls: "text-sky-400" },
+        { lbl: "Schedule Completion", val: pct(schedPct), sub: `${done} OF ${dated.length} DATED ITEMS`, bar: "bg-sky-400", valCls: "text-slate-100" },
+        { lbl: "Overdue Actions", val: overdue, sub: overdue > 0 ? "IMMEDIATE FOLLOW-UP" : "ZERO BREACHES", bar: overdue > 0 ? "bg-red-500" : "bg-emerald-400", valCls: overdue > 0 ? "text-red-400" : "text-emerald-400" },
+        { lbl: "Upcoming (14 Days)", val: upcoming14, sub: "SCHEDULED MILESTONES", bar: "bg-amber-400", valCls: "text-amber-400" },
+        { lbl: "Response SLA Met", val: pct(slaPct), sub: `${slaMet}/${gradedSla.length} GRADED TICKETS`, bar: slaPct !== null && slaPct < 0.8 ? "bg-amber-400" : "bg-sky-400", valCls: "text-slate-100" },
+        { lbl: "Supplier KPI Avg", val: kpiAvg !== null ? pct(kpiAvg) : "PENDING", sub: `${scoredKpi.length} SCORED CRITERIA`, bar: "bg-emerald-400", valCls: "text-emerald-400" }
+      ];
+
+      document.getElementById("kpiStrip").innerHTML = tiles.map(t => `
+        <div class="bg-panel border border-borderDim rounded-xl p-3 relative overflow-hidden shadow-sm">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">${t.lbl}</div>
+          <div class="font-mono tabular text-2xl font-extrabold mt-1 ${t.valCls}">${t.val}</div>
+          <div class="font-mono text-[10px] text-slate-500 mt-0.5">${t.sub}</div>
+          <div class="absolute bottom-0 left-0 right-0 h-0.5 ${t.bar}"></div>
+        </div>
+      `).join("");
+    }
+
+    function renderProjectCards(selectedPid) {
+      document.getElementById("portfolioFilterNote").textContent =
+        selectedPid === "ALL" ? "ALL PROJECTS • CLICK CARD TO ISOLATE" : `ISOLATED: ${selectedPid} (CLICK AGAIN TO RESET)`;
+
+      document.getElementById("projectCardsGrid").innerHTML = DB.projects.map(p => {
+        const evs = DB.schedule.filter(e => e.projectId === p.id);
+        const done = evs.filter(e => e.status === "Done").length;
+        const overdue = evs.filter(e => e.status === "Overdue").length;
+        const schP = evs.length ? done / evs.length : 0;
+
+        const prods = DB.production.filter(d => d.projectId === p.id);
+        const prodP = prods.length ? prods.reduce((a, d) => a + (d.actualPct || 0), 0) / prods.length : null;
+
+        const kpis = DB.kpis.filter(k => k.projectId === p.id && isScoredKpi(k));
+        const wt = kpis.reduce((a, k) => a + k.weight, 0);
+        const kpiP = wt > 0 ? kpis.reduce((a, k) => a + (k.weightedScore || 0), 0) / wt : null;
+
+        const isSel = selectedPid === p.id;
+        const stBadge = p.status === "Active"
+          ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/40"
+          : "bg-sky-500/15 text-sky-300 border-sky-500/40";
+
+        return `
+          <div onclick="toggleProject('${esc(p.id)}')"
+            class="bg-card hover:bg-cardHover border ${isSel ? 'border-sky-400 ring-1 ring-sky-400 shadow-[0_0_16px_rgba(56,189,248,0.18)]' : 'border-borderDim hover:border-borderBright'} rounded-lg p-3.5 cursor-pointer transition">
+            <div class="flex items-start justify-between gap-2 mb-2.5">
+              <div class="min-w-0">
+                <div class="font-mono text-[10px] font-bold text-sky-400">${esc(p.id)} • ${esc(p.type)}</div>
+                <div class="text-sm font-bold text-slate-100 mt-0.5 leading-snug">${esc(p.name)}</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">Supplier: <span class="text-slate-200 font-medium">${esc(p.supplier)}</span></div>
+              </div>
+              <span class="px-2 py-0.5 rounded border font-mono text-[10px] font-bold uppercase shrink-0 ${stBadge}">${esc(p.status)}</span>
+            </div>
+
+            <div class="space-y-2">
+              <div>
+                <div class="flex justify-between text-[10px] font-semibold text-slate-400 mb-1">
+                  <span>SCHEDULE (${done}/${evs.length})</span>
+                  <span class="font-mono tabular text-slate-100">${pct(schP)}</span>
+                </div>
+                <div class="h-1.5 bg-inputBg border border-borderDim rounded-full overflow-hidden">
+                  <div class="h-full bg-gradient-to-r from-sky-600 to-sky-400" style="width:${(schP * 100).toFixed(1)}%"></div>
+                </div>
+              </div>
+
+              ${prodP !== null ? `
+              <div>
+                <div class="flex justify-between text-[10px] font-semibold text-slate-400 mb-1">
+                  <span>PRODUCTION PACING</span>
+                  <span class="font-mono tabular text-slate-100">${pct(prodP)}</span>
+                </div>
+                <div class="h-1.5 bg-inputBg border border-borderDim rounded-full overflow-hidden">
+                  <div class="h-full bg-gradient-to-r from-blue-600 to-sky-400" style="width:${(prodP * 100).toFixed(1)}%"></div>
+                </div>
+              </div>` : ""}
+
+              <div>
+                <div class="flex justify-between text-[10px] font-semibold text-slate-400 mb-1">
+                  <span>SUPPLIER KPI SCORE</span>
+                  <span class="font-mono tabular text-slate-100">${kpiP !== null ? pct(kpiP) : "PENDING"}</span>
+                </div>
+                <div class="h-1.5 bg-inputBg border border-borderDim rounded-full overflow-hidden">
+                  <div class="h-full bg-gradient-to-r from-emerald-600 to-emerald-400" style="width:${kpiP !== null ? (kpiP * 100).toFixed(1) : 0}%"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-3 pt-2 border-t border-borderDim flex flex-wrap justify-between gap-2 font-mono text-[10px] text-slate-400">
+              <span>NTP: <b class="text-slate-200">${p.ntpDate || "PENDING"}</b></span>
+              <span>WARRANTY: <b class="text-slate-200">${p.warrantyEnd || "PENDING"}</b></span>
+              <span class="${overdue > 0 ? 'text-red-400' : 'text-emerald-400'}">OVERDUE: <b>${overdue}</b></span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderCalendar(events, todayIso) {
+      const monthNames = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+      document.getElementById("calMonthLabel").textContent = `${monthNames[calMonth]} ${calYear}`;
+
+      const firstDay = new Date(calYear, calMonth, 1).getDay();
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+      const prevDays = new Date(calYear, calMonth, 0).getDate();
+
+      const byDate = {};
+      events.forEach(e => {
+        if (!e.targetDate) return;
+        (byDate[e.targetDate] = byDate[e.targetDate] || []).push(e);
+      });
+
+      let html = ["SUN","MON","TUE","WED","THU","FRI","SAT"].map(d =>
+        `<div class="text-center font-mono text-[10px] font-bold text-slate-400 py-1.5 bg-inputBg border border-borderDim rounded">${d}</div>`
+      ).join("");
+
+      const totalCells = Math.ceil((firstDay + daysInMonth) / 7) * 7;
+      for (let i = 0; i < totalCells; i++) {
+        let dayNum, m = calMonth, y = calYear, other = false;
+        if (i < firstDay) { dayNum = prevDays - firstDay + 1 + i; m--; other = true; }
+        else if (i >= firstDay + daysInMonth) { dayNum = i - (firstDay + daysInMonth) + 1; m++; other = true; }
+        else { dayNum = i - firstDay + 1; }
+
+        const dObj = new Date(y, m, dayNum);
+        const iso = `${dObj.getFullYear()}-${String(dObj.getMonth() + 1).padStart(2, "0")}-${String(dObj.getDate()).padStart(2, "0")}`;
+        const dayEvs = byDate[iso] || [];
+        const isToday = iso === todayIso;
+
+        const chips = dayEvs.map(ev => {
+          const cCls = ev.status === "Done"
+            ? "bg-emerald-500/15 text-emerald-300 border-l-emerald-400"
+            : ev.status === "Overdue"
+            ? "bg-red-500/20 text-red-300 border-l-red-500"
+            : "bg-sky-500/15 text-sky-200 border-l-sky-400";
+          return `<div onclick="showEventDetail('${esc(ev.id)}')" title="[${esc(ev.projectId)}] ${esc(ev.activity)}"
+            class="text-[10px] px-1.5 py-0.5 rounded border-l-2 ${cCls} truncate font-semibold cursor-pointer hover:brightness-125 transition">
+            <span class="font-mono">${esc(ev.projectId)}</span> ${esc(ev.activity)}
+          </div>`;
+        }).join("");
+
+        html += `
+          <div class="cal-cell ${other ? 'other-month' : ''} ${isToday ? 'is-today' : ''}">
+            <div class="flex justify-between font-mono text-[10px] font-bold ${isToday ? 'text-sky-400' : 'text-slate-400'}">
+              <span>${String(dObj.getDate()).padStart(2, "0")}</span>
+              ${isToday ? '<span class="text-[9px]">TODAY</span>' : ''}
+            </div>
+            ${chips}
+          </div>`;
+      }
+      document.getElementById("calGrid").innerHTML = html;
+    }
+
+    function statusBadge(s) {
+      const map = {
+        Done: "bg-emerald-500/15 text-emerald-300 border-emerald-500/40",
+        Overdue: "bg-red-500/20 text-red-300 border-red-500/50",
+        Scheduled: "bg-sky-500/15 text-sky-300 border-sky-500/40",
+        Planned: "bg-slate-600/20 text-slate-400 border-slate-500/35",
+        Completed: "bg-sky-500/15 text-sky-300 border-sky-500/40",
+        "On Track": "bg-emerald-500/15 text-emerald-300 border-emerald-500/40",
+        "At Risk": "bg-amber-500/20 text-amber-300 border-amber-500/45",
+        Underperforming: "bg-red-500/20 text-red-300 border-red-500/50",
+        "Pending NTP": "bg-slate-600/20 text-slate-400 border-slate-500/35",
+        Yes: "bg-emerald-500/15 text-emerald-300 border-emerald-500/40",
+        No: "bg-red-500/20 text-red-300 border-red-500/50",
+        Excellent: "bg-emerald-500/15 text-emerald-300 border-emerald-500/40",
+        Satisfactory: "bg-sky-500/15 text-sky-300 border-sky-500/40",
+        "Needs Improvement": "bg-amber-500/20 text-amber-300 border-amber-500/45",
+        "Non-Compliant": "bg-red-500/20 text-red-300 border-red-500/50"
+      };
+      const cls = map[s] || "bg-slate-600/20 text-slate-400 border-slate-500/35";
+      return `<span class="inline-block px-2 py-0.5 rounded border font-mono text-[10px] font-bold uppercase whitespace-nowrap ${cls}">${esc(s || "—")}</span>`;
+    }
+
+    function renderScheduleTable(events) {
+      const canEdit = isEditor();
+      const rows = events.map(e => {
+        let varHtml = "—";
+        if (e.variance !== null && e.variance !== undefined) {
+          varHtml = e.variance <= 0
+            ? `<span class="px-1.5 py-0.5 rounded font-mono text-[10px] font-bold bg-emerald-500/15 text-emerald-300">On Time</span>`
+            : `<span class="px-1.5 py-0.5 rounded font-mono text-[10px] font-bold bg-amber-500/20 text-amber-300">+${e.variance}d</span>`;
+        }
+        return `
+          <tr class="border-b border-[#12243d] hover:bg-sky-500/5 transition">
+            <td class="px-2.5 py-2 font-mono font-bold text-slate-200 whitespace-nowrap">${esc(e.id)}</td>
+            <td class="px-2.5 py-2 font-mono text-sky-400 whitespace-nowrap">${esc(e.projectId)}</td>
+            <td class="px-2.5 py-2 text-slate-300 whitespace-nowrap">${esc(e.layer)}</td>
+            <td class="px-2.5 py-2 text-slate-300 whitespace-nowrap">${esc(e.category)}</td>
+            <td class="px-2.5 py-2">
+              <div class="font-semibold text-slate-100 cursor-pointer hover:text-sky-300" onclick="showEventDetail('${esc(e.id)}')">${esc(e.activity)}</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">${esc(e.deliverable)}</div>
+            </td>
+            <td class="px-2.5 py-2 font-mono tabular whitespace-nowrap">${e.targetDate || '<span class="text-slate-500">PENDING NTP</span>'}</td>
+            <td class="px-2.5 py-2 font-mono tabular whitespace-nowrap">${e.actualDate || "—"}</td>
+            <td class="px-2.5 py-2 whitespace-nowrap">${varHtml}</td>
+            <td class="px-2.5 py-2 whitespace-nowrap">${statusBadge(e.status)}</td>
+            ${canEdit ? `<td class="px-2.5 py-2 whitespace-nowrap">${e.status !== "Done" && e.targetDate ? `<button onclick="markEventDone('${esc(e.id)}')" class="px-2 py-1 rounded bg-emerald-500/20 hover:bg-emerald-500 hover:text-slate-950 border border-emerald-400 text-emerald-300 font-mono text-[10px] font-bold uppercase cursor-pointer">Close</button>` : "—"}</td>` : ""}
+          </tr>`;
+      }).join("");
+
+      document.getElementById("schedTable").innerHTML = `
+        <thead class="bg-inputBg text-slate-400 font-mono text-[10px] uppercase border-b border-borderBright">
+          <tr>
+            <th class="px-2.5 py-2.5">ID</th><th class="px-2.5 py-2.5">Proj</th><th class="px-2.5 py-2.5">Layer</th>
+            <th class="px-2.5 py-2.5">Category</th><th class="px-2.5 py-2.5">Activity &amp; Deliverable</th>
+            <th class="px-2.5 py-2.5">Target</th><th class="px-2.5 py-2.5">Actual</th><th class="px-2.5 py-2.5">Variance</th>
+            <th class="px-2.5 py-2.5">Status</th>${canEdit ? '<th class="px-2.5 py-2.5">Action</th>' : ""}
+          </tr>
+        </thead>
+        <tbody>${rows || `<tr><td colspan="${canEdit ? 10 : 9}" class="py-8 text-center font-mono text-slate-500">No schedule items match current filters.</td></tr>`}</tbody>`;
+    }
+
+    function renderProdTable(items) {
+      const canEdit = isEditor();
+      const rows = items.map(d => `
+        <tr class="border-b border-[#12243d] hover:bg-sky-500/5 transition">
+          <td class="px-2.5 py-2.5 font-mono font-bold text-slate-200 whitespace-nowrap">${esc(d.id)}</td>
+          <td class="px-2.5 py-2.5 font-mono text-sky-400 whitespace-nowrap">${esc(d.projectId)}</td>
+          <td class="px-2.5 py-2.5">
+            <div class="font-semibold text-slate-100">${esc(d.deliverable)}</div>
+            <div class="font-mono text-[10px] text-slate-400 mt-0.5">${d.startDate || "TBD"} → ${d.dueDate || "TBD"}</div>
+          </td>
+          <td class="px-2.5 py-2.5 font-mono tabular whitespace-nowrap">${d.actualQty} / ${d.targetQty} ${esc(d.unit)}</td>
+          <td class="px-2.5 py-2.5 min-w-[170px]">
+            <div class="flex justify-between font-mono text-[10px] text-slate-400 mb-1">
+              <span>ACT <b class="text-slate-100">${pct(d.actualPct)}</b></span>
+              <span>EXP <b class="text-slate-300">${pct(d.expectedPct)}</b></span>
+            </div>
+            <div class="h-1.5 bg-inputBg border border-borderDim rounded-full overflow-hidden">
+              <div class="h-full bg-sky-400" style="width:${Math.min(100, (d.actualPct || 0) * 100).toFixed(1)}%"></div>
+            </div>
+          </td>
+          <td class="px-2.5 py-2.5 whitespace-nowrap">${statusBadge(d.pacingStatus)}</td>
+          ${canEdit ? `<td class="px-2.5 py-2.5 whitespace-nowrap"><button onclick="openProdQtyModal('${esc(d.id)}')" class="px-2 py-1 rounded bg-sky-500/20 hover:bg-sky-400 hover:text-slate-950 border border-sky-400 text-sky-200 font-mono text-[10px] font-bold uppercase cursor-pointer">Update Qty</button></td>` : ""}
+        </tr>`).join("");
+
+      document.getElementById("prodTable").innerHTML = `
+        <thead class="bg-inputBg text-slate-400 font-mono text-[10px] uppercase border-b border-borderBright">
+          <tr>
+            <th class="px-2.5 py-2.5">ID</th><th class="px-2.5 py-2.5">Proj</th><th class="px-2.5 py-2.5">Deliverable &amp; Window</th>
+            <th class="px-2.5 py-2.5">Qty</th><th class="px-2.5 py-2.5">Pacing Telemetry</th><th class="px-2.5 py-2.5">Status</th>
+            ${canEdit ? '<th class="px-2.5 py-2.5">Action</th>' : ""}
+          </tr>
+        </thead>
+        <tbody>${rows || `<tr><td colspan="${canEdit ? 7 : 6}" class="py-8 text-center font-mono text-slate-500">No production deliverables for this filter.</td></tr>`}</tbody>`;
+    }
+
+    function renderSlaTable(items) {
+      const respVals = items.map(t => t.respHrs).filter(v => v !== null && v !== undefined);
+      const downVals = items.map(t => t.downHrs).filter(v => v !== null && v !== undefined);
+      const avgResp = respVals.length ? (respVals.reduce((a, b) => a + b, 0) / respVals.length).toFixed(2) + "h" : "—";
+      const avgDown = downVals.length ? (downVals.reduce((a, b) => a + b, 0) / downVals.length).toFixed(2) + "h" : "—";
+      const gradedRes = items.filter(t => t.resMet === "Yes" || t.resMet === "No");
+      const resPct = gradedRes.length ? pct(gradedRes.filter(t => t.resMet === "Yes").length / gradedRes.length) : "—";
+
+      document.getElementById("slaSummaryBar").innerHTML = `
+        <div class="bg-card border border-borderDim rounded-lg px-3 py-2 flex items-center justify-between">
+          <span class="text-[10px] font-bold uppercase text-slate-400">Avg Response Hrs</span>
+          <span class="font-mono tabular text-sm font-extrabold text-sky-400">${avgResp}</span>
+        </div>
+        <div class="bg-card border border-borderDim rounded-lg px-3 py-2 flex items-center justify-between">
+          <span class="text-[10px] font-bold uppercase text-slate-400">Avg Downtime Hrs</span>
+          <span class="font-mono tabular text-sm font-extrabold text-amber-300">${avgDown}</span>
+        </div>
+        <div class="bg-card border border-borderDim rounded-lg px-3 py-2 flex items-center justify-between">
+          <span class="text-[10px] font-bold uppercase text-slate-400">Resolution SLA %</span>
+          <span class="font-mono tabular text-sm font-extrabold text-emerald-400">${resPct}</span>
+        </div>`;
+
+      const rows = items.map(t => `
+        <tr class="border-b border-[#12243d] hover:bg-sky-500/5 transition">
+          <td class="px-2.5 py-2.5 font-mono font-bold text-slate-200 whitespace-nowrap">${esc(t.id)}</td>
+          <td class="px-2.5 py-2.5 font-mono text-sky-400 whitespace-nowrap">${esc(t.projectId)}</td>
+          <td class="px-2.5 py-2.5">
+            <div class="font-semibold text-slate-100">${esc(t.asset)}</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">${esc(t.issue)}</div>
+          </td>
+          <td class="px-2.5 py-2.5 font-mono text-[10px] text-slate-300 whitespace-nowrap">
+            <div>REP: ${esc(t.reportedDT)}</div>
+            <div class="text-slate-400">ACK: ${esc(t.ackDT || "—")}</div>
+            <div class="text-slate-400">RES: ${esc(t.resolvedDT || "OPEN")}</div>
+          </td>
+          <td class="px-2.5 py-2.5 font-mono tabular whitespace-nowrap">${t.respHrs !== null ? t.respHrs + "h" : "—"}</td>
+          <td class="px-2.5 py-2.5 font-mono tabular whitespace-nowrap">${t.downHrs !== null ? t.downHrs + "h" : "OPEN"}</td>
+          <td class="px-2.5 py-2.5 whitespace-nowrap">${statusBadge(t.respMet)}</td>
+          <td class="px-2.5 py-2.5 whitespace-nowrap">${statusBadge(t.resMet)}</td>
+          <td class="px-2.5 py-2.5 text-slate-300">${esc(t.remarks)}</td>
+        </tr>`).join("");
+
+      document.getElementById("slaTable").innerHTML = `
+        <thead class="bg-inputBg text-slate-400 font-mono text-[10px] uppercase border-b border-borderBright">
+          <tr>
+            <th class="px-2.5 py-2.5">Ticket</th><th class="px-2.5 py-2.5">Proj</th><th class="px-2.5 py-2.5">Asset &amp; Fault</th>
+            <th class="px-2.5 py-2.5">Timestamps</th><th class="px-2.5 py-2.5">Resp</th><th class="px-2.5 py-2.5">Down</th>
+            <th class="px-2.5 py-2.5">Resp SLA</th><th class="px-2.5 py-2.5">Res SLA</th><th class="px-2.5 py-2.5">Remarks</th>
+          </tr>
+        </thead>
+        <tbody>${rows || '<tr><td colspan="9" class="py-8 text-center font-mono text-slate-500">No SLA incidents logged.</td></tr>'}</tbody>`;
+    }
+
+    function renderKpiTable(items) {
+      const rows = items.map(k => {
+        const scored = isScoredKpi(k);
+        return `
+          <tr class="border-b border-[#12243d] hover:bg-sky-500/5 transition">
+            <td class="px-2.5 py-2.5 font-mono font-bold text-sky-400 whitespace-nowrap">${esc(k.projectId)}</td>
+            <td class="px-2.5 py-2.5 font-mono text-slate-300 whitespace-nowrap">${esc(k.period)}</td>
+            <td class="px-2.5 py-2.5 text-slate-300 whitespace-nowrap">${esc(k.category)}</td>
+            <td class="px-2.5 py-2.5">
+              <div class="font-semibold text-slate-100">${esc(k.criterion)}</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">Target: ${esc(k.targetStd)}</div>
+            </td>
+            <td class="px-2.5 py-2.5 font-mono tabular whitespace-nowrap">${pct(k.weight)}</td>
+            <td class="px-2.5 py-2.5 font-mono tabular whitespace-nowrap">${scored ? pct(k.score) : '<span class="text-slate-500">PENDING</span>'}</td>
+            <td class="px-2.5 py-2.5 font-mono tabular font-bold text-slate-100 whitespace-nowrap">${scored ? pct(k.weightedScore) : "—"}</td>
+            <td class="px-2.5 py-2.5 whitespace-nowrap">${statusBadge(scored ? k.band : "UNSCORED")}</td>
+            <td class="px-2.5 py-2.5 text-slate-400">${esc(k.notes)}</td>
+          </tr>`;
+      }).join("");
+
+      document.getElementById("kpiTable").innerHTML = `
+        <thead class="bg-inputBg text-slate-400 font-mono text-[10px] uppercase border-b border-borderBright">
+          <tr>
+            <th class="px-2.5 py-2.5">Proj</th><th class="px-2.5 py-2.5">Period</th><th class="px-2.5 py-2.5">Category</th>
+            <th class="px-2.5 py-2.5">Criterion &amp; Target Standard</th><th class="px-2.5 py-2.5">Weight</th>
+            <th class="px-2.5 py-2.5">Score</th><th class="px-2.5 py-2.5">Weighted</th><th class="px-2.5 py-2.5">Rating</th>
+            <th class="px-2.5 py-2.5">Notes</th>
+          </tr>
+        </thead>
+        <tbody>${rows || '<tr><td colspan="9" class="py-8 text-center font-mono text-slate-500">No KPI criteria match current filter.</td></tr>'}</tbody>`;
+    }
+
+    function renderDonut(events) {
+      const cDone = events.filter(e => e.status === "Done").length;
+      const cSched = events.filter(e => e.status === "Scheduled").length;
+      const cOver = events.filter(e => e.status === "Overdue").length;
+      const cPlan = events.filter(e => e.status === "Planned").length;
+      const total = events.length || 1;
+      const dated = cDone + cSched + cOver;
+      const doneRate = dated ? Math.round((cDone / dated) * 100) : 0;
+
+      document.getElementById("donutTotalLbl").textContent = `${events.length} TOTAL`;
+
+      const r = 42, circ = 2 * Math.PI * r;
+      const segs = [
+        { label: "Completed", val: cDone, color: "#22c55e" },
+        { label: "Scheduled", val: cSched, color: "#38bdf8" },
+        { label: "Overdue", val: cOver, color: "#ef4444" },
+        { label: "Planned", val: cPlan, color: "#475569" }
+      ];
+
+      let offset = 0;
+      const circles = segs.map(s => {
+        const len = (s.val / total) * circ;
+        const out = `<circle cx="55" cy="55" r="${r}" fill="none" stroke="${s.color}" stroke-width="11"
+          stroke-dasharray="${len.toFixed(2)} ${(circ - len).toFixed(2)}"
+          stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 55 55)" />`;
+        offset += len;
+        return out;
+      }).join("");
+
+      const legend = segs.map(s => `
+        <div class="flex items-center justify-between text-xs text-slate-400">
+          <span class="inline-flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-sm" style="background:${s.color}"></span>${s.label}</span>
+          <span class="font-mono tabular font-bold text-slate-100">${s.val}</span>
+        </div>`).join("");
+
+      document.getElementById("donutBox").innerHTML = `
+        <svg width="110" height="110" viewBox="0 0 110 110" class="shrink-0">
+          <circle cx="55" cy="55" r="${r}" fill="none" stroke="#10223d" stroke-width="11" />
+          ${circles}
+          <text x="55" y="53" text-anchor="middle" fill="#f8fafc" font-family="JetBrains Mono" font-size="16" font-weight="800">${doneRate}%</text>
+          <text x="55" y="67" text-anchor="middle" fill="#8ba3c2" font-family="Inter" font-size="8" font-weight="700">DATED DONE</text>
+        </svg>
+        <div class="flex-1 space-y-1.5">${legend}</div>`;
+    }
+
+    function renderLayerStackedBars(events) {
+      const layers = ["Operations", "TWG", "Management", "Contract/TOR"];
+      document.getElementById("layerStackedBars").innerHTML = layers.map(layer => {
+        const items = events.filter(e => e.layer === layer);
+        const tot = items.length;
+        const nDone = items.filter(e => e.status === "Done").length;
+        const nSched = items.filter(e => e.status === "Scheduled").length;
+        const nOver = items.filter(e => e.status === "Overdue").length;
+        const nPlan = items.filter(e => e.status === "Planned").length;
+        const p = (n) => tot ? ((n / tot) * 100).toFixed(1) : 0;
+
+        return `
+          <div>
+            <div class="flex items-center justify-between text-[11px] mb-1">
+              <span class="font-semibold text-slate-200">${layer}</span>
+              <span class="font-mono tabular text-[10px] text-slate-400">${tot} items (${nDone}D / ${nOver}O / ${nSched}S)</span>
+            </div>
+            <div class="h-2.5 w-full bg-inputBg border border-borderDim rounded-full overflow-hidden flex">
+              <div style="width:${p(nDone)}%" class="bg-emerald-500 h-full" title="Done: ${nDone}"></div>
+              <div style="width:${p(nSched)}%" class="bg-sky-400 h-full" title="Scheduled: ${nSched}"></div>
+              <div style="width:${p(nOver)}%" class="bg-red-500 h-full" title="Overdue: ${nOver}"></div>
+              <div style="width:${p(nPlan)}%" class="bg-slate-600 h-full" title="Planned: ${nPlan}"></div>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function renderActionQueue(events, todayIso) {
+      const canEdit = isEditor();
+      const queue = events
+        .filter(e => e.status === "Overdue" || (e.status === "Scheduled" && e.targetDate && daysBetween(todayIso, e.targetDate) <= 14))
+        .sort((a, b) => (a.targetDate || "9999").localeCompare(b.targetDate || "9999"));
+
+      document.getElementById("queueCount").textContent = `${queue.length} PRIORITY`;
+
+      if (!queue.length) {
+        document.getElementById("actionQueue").innerHTML =
+          `<div class="text-center py-6 font-mono text-xs text-slate-500">NO OVERDUE OR 14-DAY ACTIONS</div>`;
+        return;
+      }
+
+      document.getElementById("actionQueue").innerHTML = queue.map(e => {
+        const d = daysBetween(todayIso, e.targetDate);
+        const isOver = e.status === "Overdue";
+        const tag = isOver
+          ? `<span class="px-1.5 py-0.5 rounded font-mono text-[10px] font-bold bg-red-500/20 text-red-300 border border-red-500/50">${Math.abs(d)}D LATE</span>`
+          : d === 0
+          ? `<span class="px-1.5 py-0.5 rounded font-mono text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/50">TODAY</span>`
+          : `<span class="px-1.5 py-0.5 rounded font-mono text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/50">IN ${d}D</span>`;
+
+        return `
+          <div onclick="showEventDetail('${esc(e.id)}')"
+            class="bg-card hover:bg-cardHover border border-borderDim border-l-[3px] ${isOver ? 'border-l-red-500' : 'border-l-amber-400'} rounded-lg p-2.5 cursor-pointer transition">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="font-mono text-[10px] font-bold text-sky-400">${esc(e.projectId)} • ${esc(e.layer)}</span>
+              ${tag}
+            </div>
+            <div class="text-xs font-semibold text-slate-100 leading-snug">${esc(e.activity)}</div>
+            <div class="mt-1.5 flex items-center justify-between font-mono text-[10px] text-slate-400">
+              <span>DUE ${e.targetDate}</span>
+              ${canEdit ? `<button onclick="event.stopPropagation();markEventDone('${esc(e.id)}')" class="px-2 py-0.5 rounded bg-emerald-500/20 hover:bg-emerald-500 hover:text-slate-950 border border-emerald-400 text-emerald-300 font-bold uppercase cursor-pointer">Close</button>` : ""}
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function renderWarrantyWatch(projects, todayIso) {
+      document.getElementById("warrantyWatch").innerHTML = projects.map(p => {
+        let badge = `<span class="px-2 py-0.5 rounded font-mono text-[10px] font-bold bg-slate-600/20 text-slate-400 border border-slate-500/35">PENDING NTP</span>`;
+        if (p.warrantyEnd) {
+          const daysLeft = p.warrantyDaysLeft !== null && p.warrantyDaysLeft !== undefined ? p.warrantyDaysLeft : daysBetween(todayIso, p.warrantyEnd);
+          const cls = daysLeft <= 30
+            ? "bg-red-500/20 text-red-300 border-red-500/50"
+            : daysLeft <= 90
+            ? "bg-amber-500/20 text-amber-300 border-amber-500/50"
+            : "bg-emerald-500/15 text-emerald-300 border-emerald-500/40";
+          badge = `<span class="px-2 py-0.5 rounded font-mono text-[10px] font-bold border ${cls}">${daysLeft > 0 ? daysLeft + "D LEFT" : "EXPIRED"}</span>`;
+        }
+        return `
+          <div onclick="toggleProject('${esc(p.id)}')"
+            class="bg-card hover:bg-cardHover border border-borderDim border-l-[3px] border-l-sky-400 rounded-lg p-2.5 cursor-pointer transition">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="font-mono text-[10px] font-bold text-sky-400">${esc(p.id)}</span>
+              ${badge}
+            </div>
+            <div class="text-xs font-semibold text-slate-100 leading-snug">${esc(p.name)}</div>
+            <div class="mt-1.5 flex justify-between font-mono text-[10px] text-slate-400">
+              <span>NTP: ${p.ntpDate || "TBD"}</span>
+              <span>END: ${p.warrantyEnd || "TBD"}</span>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    /* ---------------------------------------------------------------------
+       7. UI INTERACTIONS & WRITE HANDLERS
+       --------------------------------------------------------------------- */
+    function switchTab(tabId) {
+      ACTIVE_TAB = tabId;
+      document.querySelectorAll(".mod-tab-panel").forEach(p => {
+        if (p.id === tabId) p.classList.remove("hidden");
+        else p.classList.add("hidden");
+      });
+      document.querySelectorAll(".mod-tab-btn").forEach(b => {
+        if (b.dataset.tab === tabId) {
+          b.className = "mod-tab-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-sky-400 bg-[#102544] text-sky-300 shadow-[0_0_10px_rgba(56,189,248,0.15)] font-mono text-[11px] font-bold uppercase transition cursor-pointer";
+        } else {
+          b.className = "mod-tab-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-transparent bg-transparent text-slate-400 hover:text-white hover:bg-white/5 font-mono text-[11px] font-bold uppercase transition cursor-pointer";
+        }
+      });
+    }
+
+    function toggleProject(pid) {
+      const sel = document.getElementById("fProject");
+      sel.value = sel.value === pid ? "ALL" : pid;
+      renderAll();
+    }
+
+    function resetFilters() {
+      ["fProject", "fLayer", "fCategory", "fStatus"].forEach(id => { document.getElementById(id).value = "ALL"; });
+      document.getElementById("fSearch").value = "";
+      renderAll();
+    }
+
+    function shiftMonth(delta) {
+      calMonth += delta;
+      if (calMonth < 0) { calMonth = 11; calYear--; }
+      if (calMonth > 11) { calMonth = 0; calYear++; }
+      const f = getFiltered();
+      renderCalendar(f.schedule, f.today);
+    }
+
+    function goToday() {
+      const today = (DB.meta && DB.meta.today) || "2026-12-14";
+      const [y, m] = today.split("-").map(Number);
+      calYear = y; calMonth = m - 1;
+      const f = getFiltered();
+      renderCalendar(f.schedule, f.today);
+    }
+
+    function showEventDetail(eventId) {
+      const ev = DB.schedule.find(e => e.id === eventId);
+      if (!ev) return;
+      document.getElementById("detTitle").textContent = `${ev.projectId} | ${ev.id}`;
+      document.getElementById("detBody").innerHTML = `
+        <div class="text-sm font-bold text-white mb-2">${esc(ev.activity)}</div>
+        <p><span class="text-slate-400 font-mono text-[11px]">PROJECT:</span> <b class="text-slate-100">${esc(ev.projectName)}</b></p>
+        <p><span class="text-slate-400 font-mono text-[11px]">LAYER / CATEGORY:</span> ${esc(ev.layer)} — ${esc(ev.category)} (${esc(ev.frequency)})</p>
+        <p><span class="text-slate-400 font-mono text-[11px]">TARGET DATE:</span> <span class="font-mono">${ev.targetDate || "PENDING NTP"}</span> &nbsp;|&nbsp; <span class="text-slate-400 font-mono text-[11px]">STATUS:</span> ${statusBadge(ev.status)}</p>
+        <p><span class="text-slate-400 font-mono text-[11px]">PARTICIPANTS:</span> ${esc(ev.participants || "N/A")}</p>
+        <p><span class="text-slate-400 font-mono text-[11px]">DELIVERABLE / AGENDA:</span> ${esc(ev.deliverable || "N/A")}</p>`;
+      document.getElementById("detFoot").innerHTML = `
+        <button onclick="closeModal('modalDetail')" class="px-3 py-1.5 rounded-lg bg-card border border-borderBright text-slate-200 font-mono text-[11px] font-bold uppercase cursor-pointer">Close</button>
+        ${isEditor() && ev.status !== "Done" && ev.targetDate ? `<button onclick="markEventDone('${esc(ev.id)}');closeModal('modalDetail');" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-mono text-[11px] font-bold uppercase cursor-pointer">Mark Completed Today</button>` : ""}`;
+      openModal("modalDetail");
+    }
+
+    function markEventDone(eventId) {
+      const today = (DB.meta && DB.meta.today) || "2026-12-14";
+      postApiAction("markScheduleDone", { eventId, actualDate: today });
+    }
+
+    function openProdQtyModal(itemId) {
+      const item = DB.production.find(d => d.id === itemId);
+      if (!item) return;
+      document.getElementById("prodQtyItemId").value = item.id;
+      document.getElementById("prodQtyTitle").textContent = `${item.id} — ${item.deliverable} (Target: ${item.targetQty} ${item.unit})`;
+      document.getElementById("prodQtyInput").value = item.actualQty;
+      openModal("modalProdQty");
+    }
+
+    function submitProdQty() {
+      const itemId = document.getElementById("prodQtyItemId").value;
+      const newQty = Number(document.getElementById("prodQtyInput").value);
+      if (isNaN(newQty) || newQty < 0) {
+        showToast("Please enter a valid non-negative quantity.", "error");
+        return;
+      }
+      closeModal("modalProdQty");
+      postApiAction("updateProductionQty", { itemId, newQty });
+    }
+
+    function submitEvent() {
+      const payload = {
+        projectId: document.getElementById("evProj").value,
+        activity: document.getElementById("evAct").value.trim(),
+        layer: document.getElementById("evLayer").value,
+        category: document.getElementById("evCat").value,
+        frequency: document.getElementById("evFreq").value,
+        targetDate: document.getElementById("evDate").value,
+        participants: document.getElementById("evPart").value.trim(),
+        deliverable: document.getElementById("evDeliv").value.trim()
+      };
+      if (!payload.activity) { showToast("Please enter an Activity Name.", "error"); return; }
+      closeModal("modalEvent");
+      postApiAction("addScheduleEvent", payload);
+    }
+
+    function submitSla() {
+      const payload = {
+        projectId: document.getElementById("slaProj").value,
+        asset: document.getElementById("slaAsset").value.trim(),
+        issue: document.getElementById("slaIssue").value.trim(),
+        reportedDT: document.getElementById("slaRep").value,
+        ackDT: document.getElementById("slaAck").value,
+        resolvedDT: document.getElementById("slaRes").value,
+        remarks: document.getElementById("slaRem").value.trim()
+      };
+      if (!payload.asset || !payload.reportedDT) { showToast("Asset and Reported Date/Time are required.", "error"); return; }
+      closeModal("modalSla");
+      postApiAction("addSlaTicket", payload);
+    }
+
+    function submitKpi() {
+      const payload = {
+        projectId: document.getElementById("kpiProj").value,
+        period: document.getElementById("kpiPer").value.trim(),
+        category: document.getElementById("kpiCat").value,
+        criterion: document.getElementById("kpiCrit").value.trim(),
+        weight: document.getElementById("kpiWt").value,
+        score: document.getElementById("kpiSc").value,
+        targetStd: document.getElementById("kpiStd").value.trim(),
+        notes: document.getElementById("kpiNotes").value.trim()
+      };
+      if (!payload.criterion || !payload.weight) { showToast("Criterion and Weight (%) are required.", "error"); return; }
+      closeModal("modalKpi");
+      postApiAction("addKpiScore", payload);
+    }
+
+    /* ---------------------------------------------------------------------
+       8. BOOTSTRAP
+       --------------------------------------------------------------------- */
+    window.onload = function () {
+      startClock();
+      switchTab("tabCal");
+      updateEditorUi();
+      refreshData(false);
+    };
+  </script>
+</body>
+</html>
