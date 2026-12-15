@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>QCDRRMD | Project &amp; Supplier Operations Center</title>
 
+  <!-- Website & Browser Tab Logo (Favicon) -->
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="apple-touch-icon" href="logo.png" />
+
   <!-- Fonts: Inter & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -57,6 +61,16 @@
       filter: invert(0.8);
       cursor: pointer;
     }
+    /* Collapsible Desktop Sidebar */
+    #appSidebar.collapsed { width: 72px; }
+    #appSidebar.collapsed .sb-label,
+    #appSidebar.collapsed .sb-badge,
+    #appSidebar.collapsed .sb-section-title,
+    #appSidebar.collapsed .sb-user-meta { display: none; }
+    #appSidebar.collapsed .sb-nav-btn { justify-content: center; padding-left: 0; padding-right: 0; }
+    #appSidebar.collapsed .sb-brand-text { display: none; }
+    #appSidebar.collapsed .sb-brand-wrap { justify-content: center; }
+    #appSidebar.collapsed .sb-action-btn { justify-content: center; padding-left: 0; padding-right: 0; }
   </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-sky-500/30 selection:text-white">
@@ -66,21 +80,31 @@
        ========================================================= -->
   <div id="loginGate" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#040913]/95 backdrop-blur-md">
     <div class="w-full max-w-md bg-panel border border-borderBright rounded-xl shadow-[0_24px_80px_rgba(0,0,0,0.75)] overflow-hidden">
-      <!-- Gate Top Accent -->
-      <div class="bg-gradient-to-r from-[#0a1e44] via-[#091836] to-[#071229] border-b border-borderDim px-6 py-5 flex items-center gap-3.5">
-        <div class="w-11 h-11 rounded-lg bg-gradient-to-br from-sky-500 to-blue-700 border border-sky-400/60 flex items-center justify-center shadow-[0_0_20px_rgba(14,165,233,0.4)] shrink-0">
-          <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <path d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z"/>
-            <path d="M9 12l2 2 4-4"/>
-          </svg>
+      <div class="bg-gradient-to-r from-[#0a1e44] via-[#091836] to-[#071229] border-b border-borderDim px-6 py-5 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3.5 min-w-0">
+          <!-- Primary Website / Department Logo (logo.png) with Shield Fallback -->
+          <div class="w-12 h-12 rounded-xl bg-[#071428] border border-sky-400/50 flex items-center justify-center shadow-[0_0_20px_rgba(14,165,233,0.3)] shrink-0 overflow-hidden p-1">
+            <img src="logo.png" alt="QCDRRMD Logo" class="w-full h-full object-contain"
+              onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');" />
+            <div class="hidden w-full h-full rounded-lg bg-gradient-to-br from-sky-500 to-blue-700 flex items-center justify-center">
+              <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z"/>
+                <path d="M9 12l2 2 4-4"/>
+              </svg>
+            </div>
+          </div>
+          <div class="min-w-0">
+            <div class="font-mono text-[10px] font-bold tracking-[0.2em] uppercase text-sky-400">QCDRRMD • OPERATIONS GATE</div>
+            <h1 class="text-base font-extrabold tracking-wide uppercase text-slate-100 mt-0.5 leading-tight">Project &amp; Supplier Ops Center</h1>
+          </div>
         </div>
-        <div>
-          <div class="font-mono text-[10px] font-bold tracking-[0.2em] uppercase text-sky-400">QCDRRMD • OPERATIONS GATE</div>
-          <h1 class="text-base font-extrabold tracking-wide uppercase text-slate-100 mt-0.5">Project &amp; Supplier Ops Center</h1>
+        <!-- Optional Second Portal Logo (portal-logo.png) — auto-hides if not uploaded -->
+        <div class="w-11 h-11 rounded-xl bg-[#071428] border border-borderBright flex items-center justify-center shrink-0 overflow-hidden p-1">
+          <img src="portal-logo.png" alt="Portal Logo" class="w-full h-full object-contain"
+            onerror="this.parentElement.classList.add('hidden');" />
         </div>
       </div>
 
-      <!-- Login Form -->
       <form id="loginForm" onsubmit="handleLogin(event)" class="p-6 space-y-4">
         <p class="text-xs text-slate-400 leading-relaxed">
           Sign in with your authorized department email and access code. Dashboard telemetry is verified server-side according to your assigned role.
@@ -127,218 +151,487 @@
   </div>
 
   <!-- =========================================================
-       2. MAIN OPERATIONS SHELL (SHOWN ONLY AFTER AUTH)
+       2. MAIN SIDEBAR OPERATIONS SHELL (SHOWN ONLY AFTER AUTH)
        ========================================================= -->
-  <div id="appShell" class="hidden min-h-screen flex flex-col">
+  <div id="appShell" class="hidden min-h-screen flex bg-transparent">
 
-    <!-- TOP COMMAND HEADER -->
-    <header class="bg-gradient-to-r from-[#091d42] via-[#071633] to-[#061229] border-b border-[#1e4273] px-4 py-2.5 flex items-center justify-between gap-3 flex-wrap sticky top-0 z-30">
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-sky-500 to-blue-700 border border-sky-400/60 flex items-center justify-center shadow-[0_0_14px_rgba(14,165,233,0.35)] shrink-0">
-          <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <path d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z"/>
-            <path d="M9 12l2 2 4-4"/>
-          </svg>
-        </div>
-        <div class="min-w-0">
-          <div class="text-sm md:text-base font-extrabold tracking-wider uppercase text-slate-100 truncate">
-            QCDRRMD | PROJECT &amp; SUPPLIER OPERATIONS CENTER
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebarBackdrop" onclick="closeMobileSidebar()" class="fixed inset-0 bg-black/70 backdrop-blur-xs z-40 hidden lg:hidden"></div>
+
+    <!-- LEFT NAVIGATION SIDEBAR -->
+    <aside id="appSidebar" class="fixed lg:sticky top-0 left-0 z-50 lg:z-30 h-screen w-64 bg-[#071122] border-r border-[#1a3458] flex flex-col shrink-0 transition-all duration-200 -translate-x-full lg:translate-x-0">
+
+      <!-- Sidebar Brand Header -->
+      <div class="sb-brand-wrap px-3.5 py-3 border-b border-[#183154] flex items-center justify-between gap-2.5 bg-gradient-to-r from-[#0a1d3e] to-[#071326]">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-10 h-10 rounded-lg bg-[#071428] border border-sky-400/50 flex items-center justify-center shadow-[0_0_14px_rgba(14,165,233,0.28)] shrink-0 overflow-hidden p-0.5">
+            <img src="logo.png" alt="QCDRRMD Logo" class="w-full h-full object-contain"
+              onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');" />
+            <div class="hidden w-full h-full rounded-md bg-gradient-to-br from-sky-500 to-blue-700 flex items-center justify-center">
+              <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z"/>
+                <path d="M9 12l2 2 4-4"/>
+              </svg>
+            </div>
           </div>
-          <div class="text-[10px] font-mono font-semibold tracking-widest uppercase text-sky-400 truncate">
-            CENTRALIZED CONTRACT GOVERNANCE • SCHEDULE • SLA • KPI TELEMETRY
+          <div class="sb-brand-text min-w-0">
+            <div class="text-xs font-extrabold tracking-wider uppercase text-slate-100 truncate">QCDRRMD OPS</div>
+            <div class="text-[9px] font-mono font-semibold tracking-widest uppercase text-sky-400 truncate">PM &amp; SUPPLIER HUB</div>
           </div>
         </div>
+        <button onclick="closeMobileSidebar()" class="lg:hidden text-slate-400 hover:text-white p-1" title="Close Menu">✕</button>
       </div>
 
-      <!-- Right Status & Session Controls -->
-      <div class="flex items-center gap-2.5 flex-wrap">
-        <!-- Active User + Role Pill -->
-        <div class="flex items-center gap-2 bg-[#081529] border border-borderBright rounded-md px-2.5 py-1.5">
-          <span id="hdrUserName" class="text-xs font-semibold text-slate-100">—</span>
-          <span id="hdrUserRole" class="px-1.5 py-0.5 rounded font-mono text-[9px] font-extrabold uppercase tracking-wider bg-sky-500/20 text-sky-300 border border-sky-400/50">—</span>
-        </div>
+      <!-- Sidebar Navigation Items -->
+      <nav class="flex-1 overflow-y-auto px-2.5 py-3 space-y-1">
+        <div class="sb-section-title px-2.5 pb-1 font-mono text-[9px] font-bold uppercase tracking-widest text-slate-500">Command</div>
 
-        <!-- Clock -->
-        <div class="hidden md:block text-right border-r border-borderDim pr-3">
-          <div id="liveClock" class="font-mono text-sm font-extrabold text-slate-100 tabular leading-tight">--:--:-- --</div>
-          <div id="liveDate" class="font-mono text-[9px] text-slate-400 uppercase tracking-wider">LOADING PHT...</div>
-        </div>
-
-        <!-- Live Sync Refresh Button -->
-        <button id="btnLiveSync" onclick="refreshData(true)" title="Click to force sync from Google Sheets"
-          class="flex items-center gap-1.5 bg-[#08172b] hover:bg-[#0d2240] border border-emerald-500/40 px-2.5 py-1.5 rounded-md font-mono text-[10px] font-bold text-emerald-300 transition">
-          <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#4ade80]"></span>
-          <span id="syncLabel">LIVE SYNC</span>
-        </button>
-
-        <!-- Compliance Status Box -->
-        <div id="complianceBox" class="min-w-[122px] px-3 py-1 rounded-md text-center border bg-[#13233b] border-slate-400/60 transition-all">
-          <div class="text-[8px] font-mono font-bold tracking-widest uppercase opacity-80">COMPLIANCE STATUS</div>
-          <div id="complianceVal" class="font-mono text-xs font-extrabold tracking-widest uppercase">INIT</div>
-        </div>
-
-        <!-- Logout -->
-        <button onclick="handleLogout()"
-          class="px-2.5 py-1.5 rounded-md bg-card hover:bg-red-950/60 border border-borderBright hover:border-red-500/60 text-slate-300 hover:text-red-200 font-mono text-[10px] font-bold uppercase tracking-wider transition">
-          LOGOUT
-        </button>
-      </div>
-    </header>
-
-    <!-- PM INTELLIGENCE TICKER -->
-    <div class="bg-gradient-to-r from-[#0c1a30] via-[#0e1b2e] to-[#081224] border-b border-borderDim px-4 py-1.5 flex items-center gap-2.5 text-xs">
-      <span class="font-mono text-[10px] font-extrabold tracking-widest uppercase text-amber-400 flex items-center gap-1.5 shrink-0">
-        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
-          <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
-        </svg>
-        PM INTELLIGENCE
-      </span>
-      <span id="tickerBadge" class="px-2 py-0.5 rounded-sm font-mono text-[10px] font-extrabold uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shrink-0">
-        SYNCING
-      </span>
-      <div id="tickerText" class="text-slate-200 font-medium truncate">
-        Loading portfolio telemetry...
-      </div>
-    </div>
-
-    <!-- MAIN CONTENT WRAPPER -->
-    <main class="max-w-[1680px] w-full mx-auto px-4 py-3.5 space-y-3.5 flex-1">
-
-      <!-- FILTER & ROLE-GATED ACTION BAR -->
-      <section class="bg-panel border border-borderDim rounded-xl p-3 flex flex-wrap items-end justify-between gap-2.5">
-        <div class="flex flex-wrap items-end gap-2.5 flex-1 min-w-[280px]">
-          <div class="min-w-[165px]">
-            <label class="block font-mono text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-1">Project Scope</label>
-            <select id="fltProject" onchange="applyFilters()" class="w-full bg-[#06101f] border border-borderBright rounded-lg px-2.5 py-1.5 text-xs text-slate-100 outline-none focus:border-sky-400"></select>
-          </div>
-          <div class="min-w-[130px]">
-            <label class="block font-mono text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-1">Governance Layer</label>
-            <select id="fltLayer" onchange="applyFilters()" class="w-full bg-[#06101f] border border-borderBright rounded-lg px-2.5 py-1.5 text-xs text-slate-100 outline-none focus:border-sky-400">
-              <option value="ALL">All Layers</option>
-              <option value="Operations">Operations</option>
-              <option value="TWG">TWG</option>
-              <option value="Management">Management</option>
-              <option value="Contract/TOR">Contract/TOR</option>
-            </select>
-          </div>
-          <div class="min-w-[130px]">
-            <label class="block font-mono text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-1">Category</label>
-            <select id="fltCategory" onchange="applyFilters()" class="w-full bg-[#06101f] border border-borderBright rounded-lg px-2.5 py-1.5 text-xs text-slate-100 outline-none focus:border-sky-400">
-              <option value="ALL">All Categories</option>
-            </select>
-          </div>
-          <div class="min-w-[120px]">
-            <label class="block font-mono text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-1">Status Filter</label>
-            <select id="fltStatus" onchange="applyFilters()" class="w-full bg-[#06101f] border border-borderBright rounded-lg px-2.5 py-1.5 text-xs text-slate-100 outline-none focus:border-sky-400">
-              <option value="ALL">All Statuses</option>
-              <option value="Overdue">Overdue</option>
-              <option value="Scheduled">Scheduled</option>
-              <option value="Done">Done</option>
-              <option value="Planned">Planned</option>
-            </select>
-          </div>
-          <div class="flex-1 min-w-[180px]">
-            <label class="block font-mono text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-1">Global Search</label>
-            <input id="fltSearch" oninput="applyFilters()" type="text" placeholder="Activity, deliverable, asset, criterion..."
-              class="w-full bg-[#06101f] border border-borderBright rounded-lg px-2.5 py-1.5 text-xs text-slate-100 placeholder-slate-500 outline-none focus:border-sky-400" />
-          </div>
-          <button onclick="resetFilters()" class="px-3 py-1.5 rounded-lg bg-card hover:bg-cardHover border border-borderBright text-slate-300 font-mono text-[10px] font-bold uppercase tracking-wider transition">
-            RESET
-          </button>
-        </div>
-
-        <!-- Role-Gated Action Buttons (Matches Executive Header Layout) -->
-        <div class="flex items-center gap-1.5 flex-wrap">
-          <div id="editorActions" class="hidden flex items-center gap-1.5 flex-wrap">
-            <button onclick="openModal('modalEvent')" class="px-2.5 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/60 text-sky-300 font-mono text-[10px] font-bold uppercase tracking-wider transition">
-              + EVENT
-            </button>
-            <button onclick="openModal('modalSla')" class="px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/60 text-amber-300 font-mono text-[10px] font-bold uppercase tracking-wider transition">
-              + SLA LOG
-            </button>
-            <button onclick="openModal('modalKpi')" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/60 text-emerald-300 font-mono text-[10px] font-bold uppercase tracking-wider transition">
-              + KPI SCORE
-            </button>
-          </div>
-
-          <!-- Sheet shortcut shown ONLY to ADMIN (URL supplied server-side) -->
-          <a id="adminSheetBtn" href="#" target="_blank" rel="noopener noreferrer"
-            class="hidden px-2.5 py-1.5 rounded-lg bg-purple-500/15 hover:bg-purple-500/25 border border-purple-400/60 text-purple-200 font-mono text-[10px] font-bold uppercase tracking-wider transition inline-flex items-center gap-1">
-            SHEET ↗
-          </a>
-
-          <!-- Viewer badge -->
-          <span id="viewerModeBadge" class="hidden px-2.5 py-1.5 rounded-lg bg-slate-800/70 border border-slate-600/60 text-slate-300 font-mono text-[10px] font-bold uppercase tracking-wider">
-            READ-ONLY VIEW
+        <button data-view="viewOverview" onclick="navigateTo('viewOverview')" title="Command Overview"
+          class="sb-nav-btn w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-lg text-xs font-semibold transition">
+          <span class="flex items-center gap-2.5 min-w-0">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+              <rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>
+            </svg>
+            <span class="sb-label truncate">Command Overview</span>
           </span>
+        </button>
+
+        <button data-view="viewProjects" onclick="navigateTo('viewProjects')" title="Projects Hub"
+          class="sb-nav-btn w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-lg text-xs font-semibold transition">
+          <span class="flex items-center gap-2.5 min-w-0">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/>
+            </svg>
+            <span class="sb-label truncate">Projects Hub</span>
+          </span>
+          <span id="navBadgeProjects" class="sb-badge px-1.5 py-0.5 rounded font-mono text-[9px] font-bold bg-sky-500/15 text-sky-300 border border-sky-400/40">0</span>
+        </button>
+
+        <div class="sb-section-title px-2.5 pt-3 pb-1 font-mono text-[9px] font-bold uppercase tracking-widest text-slate-500">Governance Modules</div>
+
+        <button data-view="viewCalendar" onclick="navigateTo('viewCalendar')" title="Master Calendar"
+          class="sb-nav-btn w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-lg text-xs font-semibold transition">
+          <span class="flex items-center gap-2.5 min-w-0">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/>
+              <line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+            <span class="sb-label truncate">Master Calendar</span>
+          </span>
+        </button>
+
+        <button data-view="viewSchedule" onclick="navigateTo('viewSchedule')" title="Schedule Log"
+          class="sb-nav-btn w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-lg text-xs font-semibold transition">
+          <span class="flex items-center gap-2.5 min-w-0">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
+              <line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
+            </svg>
+            <span class="sb-label truncate">Schedule Log</span>
+          </span>
+          <span id="navBadgeOverdue" class="sb-badge hidden px-1.5 py-0.5 rounded font-mono text-[9px] font-extrabold bg-red-500/20 text-red-300 border border-red-500/50">0</span>
+        </button>
+
+        <button data-view="viewProduction" onclick="navigateTo('viewProduction')" title="Production Pacing"
+          class="sb-nav-btn w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-lg text-xs font-semibold transition">
+          <span class="flex items-center gap-2.5 min-w-0">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+              <polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>
+            </svg>
+            <span class="sb-label truncate">Production Pacing</span>
+          </span>
+          <span id="navBadgeProduction" class="sb-badge px-1.5 py-0.5 rounded font-mono text-[9px] font-bold bg-slate-800 text-slate-300 border border-slate-700">0</span>
+        </button>
+
+        <button data-view="viewSla" onclick="navigateTo('viewSla')" title="SLA &amp; Downtime"
+          class="sb-nav-btn w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-lg text-xs font-semibold transition">
+          <span class="flex items-center gap-2.5 min-w-0">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+            </svg>
+            <span class="sb-label truncate">SLA &amp; Downtime</span>
+          </span>
+          <span id="navBadgeSla" class="sb-badge hidden px-1.5 py-0.5 rounded font-mono text-[9px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/50">0</span>
+        </button>
+
+        <button data-view="viewKpi" onclick="navigateTo('viewKpi')" title="Supplier KPI Scorecard"
+          class="sb-nav-btn w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-lg text-xs font-semibold transition">
+          <span class="flex items-center gap-2.5 min-w-0">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+            </svg>
+            <span class="sb-label truncate">Supplier KPIs</span>
+          </span>
+        </button>
+
+        <!-- Role-Gated Quick Actions -->
+        <div id="sbQuickActions" class="hidden pt-3 mt-3 border-t border-[#152a48] space-y-1.5">
+          <div class="sb-section-title px-2.5 pb-0.5 font-mono text-[9px] font-bold uppercase tracking-widest text-slate-500">Quick Create</div>
+          <button onclick="openProjectModal(null)" title="Add New Project"
+            class="sb-action-btn w-full flex items-center gap-2 px-2.5 py-2 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/60 text-sky-300 font-mono text-[10px] font-extrabold uppercase tracking-wider transition">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+              <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            <span class="sb-label truncate">New Project</span>
+          </button>
+          <a id="adminSheetBtn" href="#" target="_blank" rel="noopener noreferrer" title="Open Private Google Sheet (Admin Only)"
+            class="sb-action-btn hidden w-full flex items-center gap-2 px-2.5 py-2 rounded-lg bg-purple-500/15 hover:bg-purple-500/25 border border-purple-400/60 text-purple-200 font-mono text-[10px] font-bold uppercase tracking-wider transition">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
+            </svg>
+            <span class="sb-label truncate">Google Sheet ↗</span>
+          </a>
         </div>
-      </section>
+      </nav>
 
-      <!-- 6-TILE EXECUTIVE KPI STRIP -->
-      <section id="kpiStrip" class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-2.5"></section>
-
-      <!-- MAIN 2-COLUMN WORKSPACE (8/12 MAIN + 4/12 EXECUTIVE SIDEBAR) -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start">
-
-        <!-- LEFT 8 COLUMNS: PORTFOLIO CARDS + 5 OPERATIONAL MODULES -->
-        <div class="lg:col-span-8 space-y-3.5 min-w-0">
-
-          <!-- ACTIVE PORTFOLIO TELEMETRY -->
-          <section class="bg-panel border border-borderDim rounded-xl overflow-hidden">
-            <div class="bg-gradient-to-r from-[#0d203d] to-[#0a172b] border-b border-borderDim px-3.5 py-2 flex items-center justify-between gap-2">
-              <span class="font-mono text-[11px] font-extrabold tracking-wider uppercase text-sky-400">
-                ACTIVE PORTFOLIO TELEMETRY
-              </span>
-              <span id="portfolioHint" class="font-mono text-[9px] text-slate-400 uppercase tracking-wider">
-                ALL PROJECTS • CLICK CARD TO ISOLATE
-              </span>
+      <!-- Sidebar Account Footer -->
+      <div class="p-2.5 border-t border-[#183154] bg-[#060f1e] space-y-2">
+        <div class="flex items-center gap-2.5 px-1.5 py-1">
+          <div id="sbAvatar" class="w-8 h-8 rounded-full bg-sky-500/20 border border-sky-400/50 text-sky-300 font-mono text-xs font-extrabold flex items-center justify-center shrink-0">--</div>
+          <div class="sb-user-meta min-w-0 flex-1">
+            <div id="hdrUserName" class="text-xs font-bold text-slate-100 truncate">—</div>
+            <div class="mt-0.5 flex items-center gap-1.5">
+              <span id="hdrUserRole" class="px-1.5 py-0.5 rounded font-mono text-[9px] font-extrabold uppercase tracking-wider bg-sky-500/20 text-sky-300 border border-sky-400/50">—</span>
             </div>
-            <div id="portfolioGrid" class="p-3 grid grid-cols-1 md:grid-cols-2 gap-3"></div>
-          </section>
+          </div>
+        </div>
+        <button onclick="handleLogout()" title="Sign Out"
+          class="sb-action-btn w-full flex items-center justify-center gap-2 px-2.5 py-1.5 rounded-lg bg-card hover:bg-red-950/60 border border-borderBright hover:border-red-500/60 text-slate-300 hover:text-red-200 font-mono text-[10px] font-bold uppercase tracking-wider transition">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+          <span class="sb-label">Logout</span>
+        </button>
+      </div>
+    </aside>
 
-          <!-- 5 OPERATIONAL MODULE TABS -->
-          <section class="bg-panel border border-borderDim rounded-xl overflow-hidden">
-            <div class="bg-[#081426] border-b border-borderDim px-3 py-2 flex items-center gap-1.5 overflow-x-auto">
-              <button data-tab="tabCalendar" onclick="switchTab('tabCalendar')" class="mod-tab-btn px-3 py-1.5 rounded-lg font-mono text-[10px] font-bold uppercase tracking-wider whitespace-nowrap transition">
-                Master Calendar
-              </button>
-              <button data-tab="tabSchedule" onclick="switchTab('tabSchedule')" class="mod-tab-btn px-3 py-1.5 rounded-lg font-mono text-[10px] font-bold uppercase tracking-wider whitespace-nowrap transition">
-                Schedule Log
-              </button>
-              <button data-tab="tabProduction" onclick="switchTab('tabProduction')" class="mod-tab-btn px-3 py-1.5 rounded-lg font-mono text-[10px] font-bold uppercase tracking-wider whitespace-nowrap transition">
-                Production Pacing
-              </button>
-              <button data-tab="tabSla" onclick="switchTab('tabSla')" class="mod-tab-btn px-3 py-1.5 rounded-lg font-mono text-[10px] font-bold uppercase tracking-wider whitespace-nowrap transition">
-                SLA &amp; Downtime
-              </button>
-              <button data-tab="tabKpi" onclick="switchTab('tabKpi')" class="mod-tab-btn px-3 py-1.5 rounded-lg font-mono text-[10px] font-bold uppercase tracking-wider whitespace-nowrap transition">
-                Supplier KPI Scorecard
-              </button>
+    <!-- RIGHT WORKSPACE COLUMN -->
+    <div class="flex-1 min-w-0 flex flex-col min-h-screen">
+
+      <!-- TOP COMMAND HEADER -->
+      <header class="bg-gradient-to-r from-[#091d42] via-[#071633] to-[#061229] border-b border-[#1e4273] px-4 py-2.5 flex items-center justify-between gap-3 flex-wrap sticky top-0 z-20">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <!-- Mobile Sidebar Open -->
+          <button onclick="openMobileSidebar()" class="lg:hidden p-1.5 rounded-lg bg-card border border-borderBright text-slate-200 hover:text-sky-300" title="Open Navigation">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <!-- Desktop Sidebar Collapse Toggle -->
+          <button onclick="toggleSidebarCollapse()" class="hidden lg:inline-flex p-1.5 rounded-lg bg-card hover:bg-cardHover border border-borderDim text-slate-300 hover:text-sky-300 transition" title="Toggle Sidebar Width">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/>
+            </svg>
+          </button>
+          <!-- Optional Portal Badge (portal-logo.png) — auto-hides if not uploaded -->
+          <div class="w-8 h-8 rounded-lg bg-[#071428] border border-borderBright flex items-center justify-center shrink-0 overflow-hidden p-0.5">
+            <img src="portal-logo.png" alt="Portal Logo" class="w-full h-full object-contain"
+              onerror="this.parentElement.classList.add('hidden');" />
+          </div>
+          <div class="min-w-0">
+            <div id="topViewTitle" class="text-sm md:text-base font-extrabold tracking-wider uppercase text-slate-100 truncate">
+              COMMAND OVERVIEW
             </div>
+            <div id="topViewSubtitle" class="text-[10px] font-mono font-semibold tracking-widest uppercase text-sky-400 truncate">
+              CENTRALIZED CONTRACT GOVERNANCE • SCHEDULE • SLA • KPI TELEMETRY
+            </div>
+          </div>
+        </div>
 
-            <!-- TAB 1: MASTER CALENDAR -->
-            <div id="tabCalendar" class="mod-tab-panel p-3.5">
-              <div class="flex items-center justify-between gap-2 mb-3 flex-wrap">
-                <div id="calMonthTitle" class="font-mono text-sm font-extrabold uppercase tracking-wider text-slate-100">DECEMBER 2026</div>
-                <div class="flex items-center gap-2">
-                  <div class="hidden sm:flex items-center gap-2.5 font-mono text-[9px] text-slate-400 mr-2">
-                    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>Done</span>
-                    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-sky-400"></span>Scheduled</span>
-                    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-red-500"></span>Overdue</span>
+        <!-- Global Scope + Clock + Sync + Compliance -->
+        <div class="flex items-center gap-2 flex-wrap">
+          <!-- Global Project Scope Selector -->
+          <div class="flex items-center gap-1.5 bg-[#06101f] border border-borderBright rounded-md px-2 py-1">
+            <span class="font-mono text-[9px] font-bold uppercase text-slate-400 hidden sm:inline">SCOPE:</span>
+            <select id="fltProject" onchange="onGlobalProjectChange()"
+              class="bg-transparent text-xs font-semibold text-slate-100 outline-none max-w-[175px] cursor-pointer"></select>
+          </div>
+
+          <!-- Clock -->
+          <div class="hidden xl:block text-right border-r border-borderDim pr-3 pl-1">
+            <div id="liveClock" class="font-mono text-xs font-extrabold text-slate-100 tabular leading-tight">--:--:-- --</div>
+            <div id="liveDate" class="font-mono text-[9px] text-slate-400 uppercase tracking-wider">LOADING PHT...</div>
+          </div>
+
+          <!-- Live Sync Button -->
+          <button id="btnLiveSync" onclick="refreshData(true)" title="Force sync from Google Sheets"
+            class="flex items-center gap-1.5 bg-[#08172b] hover:bg-[#0d2240] border border-emerald-500/40 px-2.5 py-1.5 rounded-md font-mono text-[10px] font-bold text-emerald-300 transition">
+            <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#4ade80]"></span>
+            <span id="syncLabel">LIVE SYNC</span>
+          </button>
+
+          <!-- Compliance Status -->
+          <div id="complianceBox" class="min-w-[116px] px-2.5 py-1 rounded-md text-center border bg-[#13233b] border-slate-400/60 transition-all">
+            <div class="text-[8px] font-mono font-bold tracking-widest uppercase opacity-80">COMPLIANCE</div>
+            <div id="complianceVal" class="font-mono text-[11px] font-extrabold tracking-widest uppercase">INIT</div>
+          </div>
+        </div>
+      </header>
+
+      <!-- PM INTELLIGENCE TICKER -->
+      <div onclick="jumpToOverdue()" title="Click to view overdue schedule items"
+        class="bg-gradient-to-r from-[#0c1a30] via-[#0e1b2e] to-[#081224] border-b border-borderDim px-4 py-1.5 flex items-center gap-2.5 text-xs cursor-pointer hover:brightness-110 transition">
+        <span class="font-mono text-[10px] font-extrabold tracking-widest uppercase text-amber-400 flex items-center gap-1.5 shrink-0">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          PM INTELLIGENCE
+        </span>
+        <span id="tickerBadge" class="px-2 py-0.5 rounded-sm font-mono text-[10px] font-extrabold uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shrink-0">
+          SYNCING
+        </span>
+        <div id="tickerText" class="text-slate-200 font-medium truncate">
+          Loading portfolio telemetry...
+        </div>
+      </div>
+
+      <!-- DYNAMIC VIEW CONTAINER -->
+      <main class="max-w-[1640px] w-full mx-auto px-4 py-4 flex-1 space-y-4">
+
+        <!-- =====================================================
+             VIEW 1: COMMAND OVERVIEW
+             ===================================================== -->
+        <section id="viewOverview" class="app-view space-y-4">
+          <!-- 6 Clickable Executive KPI Tiles -->
+          <div id="kpiStrip" class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-2.5"></div>
+
+          <!-- 2-Column Command Workspace -->
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+            <!-- Left 8 Cols: Active Portfolio + Quick Activity Feed -->
+            <div class="xl:col-span-8 space-y-4 min-w-0">
+              <div class="bg-panel border border-borderDim rounded-xl overflow-hidden">
+                <div class="bg-gradient-to-r from-[#0d203d] to-[#0a172b] border-b border-borderDim px-3.5 py-2.5 flex items-center justify-between gap-2 flex-wrap">
+                  <div>
+                    <span class="font-mono text-[11px] font-extrabold tracking-wider uppercase text-sky-400">ACTIVE PORTFOLIO TELEMETRY</span>
+                    <span class="ml-2 font-mono text-[9px] text-slate-400 uppercase hidden sm:inline">CLICK ANY CARD TO OPEN DOSSIER</span>
                   </div>
-                  <button onclick="shiftCalendar(-1)" class="px-2.5 py-1 rounded bg-card hover:bg-cardHover border border-borderBright font-mono text-[10px] font-bold text-slate-300">◀ PREV</button>
-                  <button onclick="goCalendarToday()" class="px-2.5 py-1 rounded bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/60 font-mono text-[10px] font-bold text-sky-200">TODAY</button>
-                  <button onclick="shiftCalendar(1)" class="px-2.5 py-1 rounded bg-card hover:bg-cardHover border border-borderBright font-mono text-[10px] font-bold text-slate-300">NEXT ▶</button>
+                  <div class="flex items-center gap-2">
+                    <button onclick="navigateTo('viewProjects')" class="px-2.5 py-1 rounded-md bg-card hover:bg-cardHover border border-borderBright text-slate-200 font-mono text-[10px] font-bold uppercase transition">
+                      All Projects →
+                    </button>
+                    <button onclick="openProjectModal(null)" class="write-only hidden px-2.5 py-1 rounded-md bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/60 text-sky-300 font-mono text-[10px] font-extrabold uppercase transition">
+                      + New Project
+                    </button>
+                  </div>
+                </div>
+                <div id="overviewPortfolioGrid" class="p-3.5 grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+              </div>
+
+              <!-- Quick Upcoming Schedule Snapshot -->
+              <div class="bg-panel border border-borderDim rounded-xl overflow-hidden">
+                <div class="bg-gradient-to-r from-[#0d203d] to-[#0a172b] border-b border-borderDim px-3.5 py-2.5 flex items-center justify-between gap-2">
+                  <span class="font-mono text-[11px] font-extrabold tracking-wider uppercase text-sky-400">RECENT &amp; UPCOMING GOVERNANCE MILESTONES</span>
+                  <div class="flex items-center gap-2">
+                    <button onclick="navigateTo('viewCalendar')" class="px-2.5 py-1 rounded-md bg-card hover:bg-cardHover border border-borderBright text-slate-300 font-mono text-[10px] font-bold uppercase">Calendar</button>
+                    <button onclick="navigateTo('viewSchedule')" class="px-2.5 py-1 rounded-md bg-card hover:bg-cardHover border border-borderBright text-slate-300 font-mono text-[10px] font-bold uppercase">Full Log →</button>
+                  </div>
+                </div>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left border-collapse text-xs">
+                    <thead class="bg-[#071222] text-slate-400 font-mono text-[10px] uppercase border-b border-borderDim">
+                      <tr>
+                        <th class="px-3 py-2">Proj</th>
+                        <th class="px-3 py-2">Activity</th>
+                        <th class="px-3 py-2">Layer</th>
+                        <th class="px-3 py-2">Target</th>
+                        <th class="px-3 py-2">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody id="overviewUpcomingBody" class="divide-y divide-[#12243d]"></tbody>
+                  </table>
                 </div>
               </div>
-              <div class="grid grid-cols-7 gap-1 text-center font-mono text-[10px] font-bold text-slate-400 pb-1.5 border-b border-borderDim mb-1.5">
-                <div>SUN</div><div>MON</div><div>TUE</div><div>WED</div><div>THU</div><div>FRI</div><div>SAT</div>
-              </div>
-              <div id="calendarGrid" class="grid grid-cols-7 gap-1"></div>
             </div>
 
-            <!-- TAB 2: SCHEDULE LOG -->
-            <div id="tabSchedule" class="mod-tab-panel hidden overflow-x-auto max-h-[540px] overflow-y-auto">
+            <!-- Right 4 Cols: Donut + Priority Queue + Layer Breakdown + Warranty -->
+            <div class="xl:col-span-4 space-y-4 min-w-0">
+              <div class="bg-panel border border-borderDim rounded-xl overflow-hidden">
+                <div class="bg-gradient-to-r from-[#0d203d] to-[#0a172b] border-b border-borderDim px-3.5 py-2 flex items-center justify-between">
+                  <span class="font-mono text-[11px] font-extrabold tracking-wider uppercase text-sky-400">SCHEDULE DISTRIBUTION</span>
+                  <span id="donutTotalLbl" class="font-mono text-[10px] text-slate-400">0 TOTAL</span>
+                </div>
+                <div id="donutContainer" class="p-3.5 flex items-center justify-between gap-4"></div>
+              </div>
+
+              <div class="bg-panel border border-borderDim rounded-xl overflow-hidden">
+                <div class="bg-gradient-to-r from-[#0d203d] to-[#0a172b] border-b border-borderDim px-3.5 py-2 flex items-center justify-between">
+                  <span class="font-mono text-[11px] font-extrabold tracking-wider uppercase text-sky-400">PRIORITY ACTION QUEUE</span>
+                  <span id="queueCountLbl" class="font-mono text-[10px] text-slate-400">OVERDUE + 14D</span>
+                </div>
+                <div id="priorityQueue" class="p-3 space-y-2 max-h-[340px] overflow-y-auto"></div>
+              </div>
+
+              <div class="bg-panel border border-borderDim rounded-xl overflow-hidden">
+                <div class="bg-gradient-to-r from-[#0d203d] to-[#0a172b] border-b border-borderDim px-3.5 py-2 flex items-center justify-between">
+                  <span class="font-mono text-[11px] font-extrabold tracking-wider uppercase text-sky-400">SCHEDULE BY LAYER</span>
+                  <span class="font-mono text-[9px] text-slate-400">DONE / OVERDUE / SCHED</span>
+                </div>
+                <div id="layerChart" class="p-3.5 space-y-2.5"></div>
+              </div>
+
+              <div class="bg-panel border border-borderDim rounded-xl overflow-hidden">
+                <div class="bg-gradient-to-r from-[#0d203d] to-[#0a172b] border-b border-borderDim px-3.5 py-2 flex items-center justify-between">
+                  <span class="font-mono text-[11px] font-extrabold tracking-wider uppercase text-sky-400">CONTRACT &amp; WARRANTY WATCH</span>
+                  <span class="font-mono text-[9px] text-slate-400">TOR ANCHORS</span>
+                </div>
+                <div id="warrantyWatch" class="p-3 space-y-2"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             VIEW 2: PROJECTS HUB (REGISTRY + SINGLE-PROJECT DOSSIER)
+             ===================================================== -->
+        <section id="viewProjects" class="app-view hidden space-y-4">
+          <!-- Sub-view A: All Projects Registry -->
+          <div id="projectsRegistryPane" class="space-y-4">
+            <div class="bg-panel border border-borderDim rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[240px]">
+                <input id="projSearch" oninput="renderProjectsHub()" type="text" placeholder="Search project name, ID, supplier, lead..."
+                  class="flex-1 min-w-[200px] bg-[#06101f] border border-borderBright rounded-lg px-3 py-1.5 text-xs text-slate-100 placeholder-slate-500 outline-none focus:border-sky-400" />
+                <select id="projStatusFilter" onchange="renderProjectsHub()"
+                  class="bg-[#06101f] border border-borderBright rounded-lg px-3 py-1.5 text-xs text-slate-100 outline-none focus:border-sky-400">
+                  <option value="ALL">All Statuses</option>
+                  <option value="Active">Active</option>
+                  <option value="Pipeline">Pipeline</option>
+                  <option value="On Hold">On Hold</option>
+                  <option value="Completed">Completed</option>
+                </select>
+              </div>
+              <div class="flex items-center gap-2">
+                <span id="projRegistryCount" class="font-mono text-[10px] text-slate-400 uppercase">0 PROJECTS</span>
+                <button onclick="openProjectModal(null)" class="write-only hidden px-3.5 py-2 rounded-lg bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-slate-950 font-mono text-[10px] font-extrabold uppercase tracking-wider shadow-[0_0_16px_rgba(56,189,248,0.25)] transition">
+                  + Add New Project
+                </button>
+              </div>
+            </div>
+
+            <div id="projectsRegistryGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5"></div>
+          </div>
+
+          <!-- Sub-view B: Single-Project Dossier -->
+          <div id="projectDossierPane" class="hidden space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <button onclick="closeProjectDossier()" class="px-3 py-1.5 rounded-lg bg-card hover:bg-cardHover border border-borderBright text-slate-200 font-mono text-[10px] font-bold uppercase tracking-wider transition">
+                ← Back to Projects Hub
+              </button>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button onclick="openEditCurrentDossier()" class="write-only hidden px-3 py-1.5 rounded-lg bg-card hover:bg-cardHover border border-sky-400/60 text-sky-300 font-mono text-[10px] font-bold uppercase transition">
+                  Edit Project Specs
+                </button>
+                <button onclick="openScopedModal('modalEvent')" class="write-only hidden px-2.5 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/60 text-sky-300 font-mono text-[10px] font-bold uppercase">
+                  + Event
+                </button>
+                <button onclick="openScopedModal('modalProduction')" class="write-only hidden px-2.5 py-1.5 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-400/60 text-indigo-300 font-mono text-[10px] font-bold uppercase">
+                  + Deliverable
+                </button>
+                <button onclick="openScopedModal('modalSla')" class="write-only hidden px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/60 text-amber-300 font-mono text-[10px] font-bold uppercase">
+                  + SLA Log
+                </button>
+                <button onclick="openScopedModal('modalKpi')" class="write-only hidden px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/60 text-emerald-300 font-mono text-[10px] font-bold uppercase">
+                  + KPI Score
+                </button>
+              </div>
+            </div>
+
+            <div id="dossierHeaderCard" class="bg-panel border border-borderBright rounded-xl p-4"></div>
+            <div id="dossierMiniKpis" class="grid grid-cols-2 md:grid-cols-4 gap-2.5"></div>
+
+            <!-- Dossier Sub-Tabs -->
+            <div class="bg-panel border border-borderDim rounded-xl overflow-hidden">
+              <div class="bg-[#081426] border-b border-borderDim px-3 py-2 flex items-center gap-1.5 overflow-x-auto">
+                <button data-dtab="dTabSched" onclick="switchDossierTab('dTabSched')" class="dtab-btn px-3 py-1.5 rounded-lg font-mono text-[10px] font-bold uppercase tracking-wider whitespace-nowrap transition">Schedule</button>
+                <button data-dtab="dTabProd" onclick="switchDossierTab('dTabProd')" class="dtab-btn px-3 py-1.5 rounded-lg font-mono text-[10px] font-bold uppercase tracking-wider whitespace-nowrap transition">Production</button>
+                <button data-dtab="dTabSla" onclick="switchDossierTab('dTabSla')" class="dtab-btn px-3 py-1.5 rounded-lg font-mono text-[10px] font-bold uppercase tracking-wider whitespace-nowrap transition">SLA &amp; Downtime</button>
+                <button data-dtab="dTabKpi" onclick="switchDossierTab('dTabKpi')" class="dtab-btn px-3 py-1.5 rounded-lg font-mono text-[10px] font-bold uppercase tracking-wider whitespace-nowrap transition">KPI Scorecard</button>
+              </div>
+              <div id="dossierTabContent" class="overflow-x-auto max-h-[480px] overflow-y-auto"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             VIEW 3: MASTER CALENDAR (FULL WIDTH)
+             ===================================================== -->
+        <section id="viewCalendar" class="app-view hidden space-y-3.5">
+          <div class="bg-panel border border-borderDim rounded-xl p-3 flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2 flex-wrap">
+              <div id="calMonthTitle" class="font-mono text-base font-extrabold uppercase tracking-wider text-slate-100 mr-2">DECEMBER 2026</div>
+              <button onclick="shiftCalendar(-1)" class="px-2.5 py-1.5 rounded-lg bg-card hover:bg-cardHover border border-borderBright font-mono text-[10px] font-bold text-slate-300">◀ PREV</button>
+              <button onclick="goCalendarToday()" class="px-2.5 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/60 font-mono text-[10px] font-bold text-sky-200">TODAY</button>
+              <button onclick="shiftCalendar(1)" class="px-2.5 py-1.5 rounded-lg bg-card hover:bg-cardHover border border-borderBright font-mono text-[10px] font-bold text-slate-300">NEXT ▶</button>
+            </div>
+            <div class="flex items-center gap-3 flex-wrap">
+              <div class="flex items-center gap-3 font-mono text-[10px] text-slate-400">
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>Done</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>Scheduled</span>
+                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>Overdue</span>
+              </div>
+              <button onclick="openScopedModal('modalEvent')" class="write-only hidden px-3 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/60 text-sky-300 font-mono text-[10px] font-extrabold uppercase">
+                + Event
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-panel border border-borderDim rounded-xl p-3.5">
+            <div class="grid grid-cols-7 gap-1.5 text-center font-mono text-[10px] font-bold text-slate-400 pb-2 border-b border-borderDim mb-2">
+              <div>SUN</div><div>MON</div><div>TUE</div><div>WED</div><div>THU</div><div>FRI</div><div>SAT</div>
+            </div>
+            <div id="calendarGrid" class="grid grid-cols-7 gap-1.5"></div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             VIEW 4: SCHEDULE LOG
+             ===================================================== -->
+        <section id="viewSchedule" class="app-view hidden space-y-3.5">
+          <div class="bg-panel border border-borderDim rounded-xl p-3 flex flex-wrap items-end justify-between gap-2.5">
+            <div class="flex flex-wrap items-end gap-2.5 flex-1">
+              <div class="min-w-[130px]">
+                <label class="block font-mono text-[9px] font-bold uppercase text-slate-400 mb-1">Governance Layer</label>
+                <select id="fltLayer" onchange="applyScheduleFilters()" class="w-full bg-[#06101f] border border-borderBright rounded-lg px-2.5 py-1.5 text-xs text-slate-100 outline-none">
+                  <option value="ALL">All Layers</option>
+                  <option value="Operations">Operations</option>
+                  <option value="TWG">TWG</option>
+                  <option value="Management">Management</option>
+                  <option value="Contract/TOR">Contract/TOR</option>
+                </select>
+              </div>
+              <div class="min-w-[130px]">
+                <label class="block font-mono text-[9px] font-bold uppercase text-slate-400 mb-1">Category</label>
+                <select id="fltCategory" onchange="applyScheduleFilters()" class="w-full bg-[#06101f] border border-borderBright rounded-lg px-2.5 py-1.5 text-xs text-slate-100 outline-none">
+                  <option value="ALL">All Categories</option>
+                </select>
+              </div>
+              <div class="min-w-[125px]">
+                <label class="block font-mono text-[9px] font-bold uppercase text-slate-400 mb-1">Status</label>
+                <select id="fltStatus" onchange="applyScheduleFilters()" class="w-full bg-[#06101f] border border-borderBright rounded-lg px-2.5 py-1.5 text-xs text-slate-100 outline-none">
+                  <option value="ALL">All Statuses</option>
+                  <option value="Overdue">Overdue</option>
+                  <option value="Scheduled">Scheduled</option>
+                  <option value="Done">Done</option>
+                  <option value="Planned">Planned</option>
+                </select>
+              </div>
+              <div class="flex-1 min-w-[180px]">
+                <label class="block font-mono text-[9px] font-bold uppercase text-slate-400 mb-1">Search Schedule</label>
+                <input id="fltSearch" oninput="applyScheduleFilters()" type="text" placeholder="Activity, deliverable, participants..."
+                  class="w-full bg-[#06101f] border border-borderBright rounded-lg px-2.5 py-1.5 text-xs text-slate-100 placeholder-slate-500 outline-none focus:border-sky-400" />
+              </div>
+              <button onclick="resetScheduleFilters()" class="px-3 py-1.5 rounded-lg bg-card hover:bg-cardHover border border-borderBright text-slate-300 font-mono text-[10px] font-bold uppercase">
+                RESET
+              </button>
+            </div>
+            <button onclick="openScopedModal('modalEvent')" class="write-only hidden px-3 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/60 text-sky-300 font-mono text-[10px] font-extrabold uppercase">
+              + Event
+            </button>
+          </div>
+
+          <div class="bg-panel border border-borderDim rounded-xl overflow-hidden">
+            <div class="overflow-x-auto max-h-[650px] overflow-y-auto">
               <table class="w-full text-left border-collapse text-xs">
                 <thead class="bg-[#071222] text-slate-400 font-mono text-[10px] uppercase sticky top-0 border-b border-borderBright z-10">
                   <tr>
@@ -355,9 +648,34 @@
                 <tbody id="scheduleTableBody" class="divide-y divide-[#12243d]"></tbody>
               </table>
             </div>
+          </div>
+        </section>
 
-            <!-- TAB 3: PRODUCTION PACING -->
-            <div id="tabProduction" class="mod-tab-panel hidden overflow-x-auto max-h-[540px] overflow-y-auto">
+        <!-- =====================================================
+             VIEW 5: PRODUCTION PACING
+             ===================================================== -->
+        <section id="viewProduction" class="app-view hidden space-y-3.5">
+          <div class="bg-panel border border-borderDim rounded-xl p-3 flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[240px]">
+              <input id="prodSearch" oninput="renderProductionView()" type="text" placeholder="Search deliverable, project, pacing status..."
+                class="flex-1 min-w-[200px] bg-[#06101f] border border-borderBright rounded-lg px-3 py-1.5 text-xs text-slate-100 placeholder-slate-500 outline-none focus:border-sky-400" />
+              <select id="prodStatusFilter" onchange="renderProductionView()"
+                class="bg-[#06101f] border border-borderBright rounded-lg px-2.5 py-1.5 text-xs text-slate-100 outline-none">
+                <option value="ALL">All Pacing</option>
+                <option value="On Track">On Track</option>
+                <option value="At Risk">At Risk</option>
+                <option value="Underperforming">Underperforming</option>
+                <option value="Completed">Completed</option>
+                <option value="Pending NTP">Pending NTP</option>
+              </select>
+            </div>
+            <button onclick="openScopedModal('modalProduction')" class="write-only hidden px-3 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/60 text-sky-300 font-mono text-[10px] font-extrabold uppercase">
+              + Deliverable
+            </button>
+          </div>
+
+          <div class="bg-panel border border-borderDim rounded-xl overflow-hidden">
+            <div class="overflow-x-auto max-h-[650px] overflow-y-auto">
               <table class="w-full text-left border-collapse text-xs">
                 <thead class="bg-[#071222] text-slate-400 font-mono text-[10px] uppercase sticky top-0 border-b border-borderBright z-10">
                   <tr>
@@ -373,9 +691,25 @@
                 <tbody id="productionTableBody" class="divide-y divide-[#12243d]"></tbody>
               </table>
             </div>
+          </div>
+        </section>
 
-            <!-- TAB 4: SLA & DOWNTIME -->
-            <div id="tabSla" class="mod-tab-panel hidden overflow-x-auto max-h-[540px] overflow-y-auto">
+        <!-- =====================================================
+             VIEW 6: SLA & DOWNTIME
+             ===================================================== -->
+        <section id="viewSla" class="app-view hidden space-y-3.5">
+          <div id="slaSummaryStrip" class="grid grid-cols-2 md:grid-cols-4 gap-2.5"></div>
+
+          <div class="bg-panel border border-borderDim rounded-xl p-3 flex flex-wrap items-center justify-between gap-2.5">
+            <input id="slaSearch" oninput="renderSlaView()" type="text" placeholder="Search ticket ID, asset, issue, remarks..."
+              class="flex-1 min-w-[220px] bg-[#06101f] border border-borderBright rounded-lg px-3 py-1.5 text-xs text-slate-100 placeholder-slate-500 outline-none focus:border-sky-400" />
+            <button onclick="openScopedModal('modalSla')" class="write-only hidden px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/60 text-amber-300 font-mono text-[10px] font-extrabold uppercase">
+              + SLA Log
+            </button>
+          </div>
+
+          <div class="bg-panel border border-borderDim rounded-xl overflow-hidden">
+            <div class="overflow-x-auto max-h-[620px] overflow-y-auto">
               <table class="w-full text-left border-collapse text-xs">
                 <thead class="bg-[#071222] text-slate-400 font-mono text-[10px] uppercase sticky top-0 border-b border-borderBright z-10">
                   <tr>
@@ -386,14 +720,31 @@
                     <th class="px-3 py-2.5">Down (h)</th>
                     <th class="px-3 py-2.5">Resp SLA</th>
                     <th class="px-3 py-2.5">Res SLA</th>
+                    <th class="px-3 py-2.5 text-right action-col">Action</th>
                   </tr>
                 </thead>
                 <tbody id="slaTableBody" class="divide-y divide-[#12243d]"></tbody>
               </table>
             </div>
+          </div>
+        </section>
 
-            <!-- TAB 5: SUPPLIER KPI SCORECARD -->
-            <div id="tabKpi" class="mod-tab-panel hidden overflow-x-auto max-h-[540px] overflow-y-auto">
+        <!-- =====================================================
+             VIEW 7: SUPPLIER KPI SCORECARD
+             ===================================================== -->
+        <section id="viewKpi" class="app-view hidden space-y-3.5">
+          <div id="kpiProjectSummary" class="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-4 gap-2.5"></div>
+
+          <div class="bg-panel border border-borderDim rounded-xl p-3 flex flex-wrap items-center justify-between gap-2.5">
+            <input id="kpiSearch" oninput="renderKpiView()" type="text" placeholder="Search criterion, period, category, target..."
+              class="flex-1 min-w-[220px] bg-[#06101f] border border-borderBright rounded-lg px-3 py-1.5 text-xs text-slate-100 placeholder-slate-500 outline-none focus:border-sky-400" />
+            <button onclick="openScopedModal('modalKpi')" class="write-only hidden px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/60 text-emerald-300 font-mono text-[10px] font-extrabold uppercase">
+              + KPI Score
+            </button>
+          </div>
+
+          <div class="bg-panel border border-borderDim rounded-xl overflow-hidden">
+            <div class="overflow-x-auto max-h-[620px] overflow-y-auto">
               <table class="w-full text-left border-collapse text-xs">
                 <thead class="bg-[#071222] text-slate-400 font-mono text-[10px] uppercase sticky top-0 border-b border-borderBright z-10">
                   <tr>
@@ -405,61 +756,108 @@
                     <th class="px-3 py-2.5 text-right">Score</th>
                     <th class="px-3 py-2.5 text-right">Weighted</th>
                     <th class="px-3 py-2.5">Rating</th>
+                    <th class="px-3 py-2.5 text-right action-col">Action</th>
                   </tr>
                 </thead>
                 <tbody id="kpiTableBody" class="divide-y divide-[#12243d]"></tbody>
               </table>
             </div>
-          </section>
-        </div>
+          </div>
+        </section>
 
-        <!-- RIGHT 4 COLUMNS: EXECUTIVE SIDEBAR -->
-        <div class="lg:col-span-4 space-y-3.5 min-w-0">
-
-          <!-- 1. SCHEDULE DISTRIBUTION DONUT -->
-          <section class="bg-panel border border-borderDim rounded-xl overflow-hidden">
-            <div class="bg-gradient-to-r from-[#0d203d] to-[#0a172b] border-b border-borderDim px-3.5 py-2 flex items-center justify-between">
-              <span class="font-mono text-[11px] font-extrabold tracking-wider uppercase text-sky-400">SCHEDULE DISTRIBUTION</span>
-              <span id="donutTotalLbl" class="font-mono text-[10px] text-slate-400">0 TOTAL</span>
-            </div>
-            <div id="donutContainer" class="p-3.5 flex items-center justify-between gap-4"></div>
-          </section>
-
-          <!-- 2. PRIORITY ACTION QUEUE (IMMEDIATELY VISIBLE UNDER DONUT) -->
-          <section class="bg-panel border border-borderDim rounded-xl overflow-hidden">
-            <div class="bg-gradient-to-r from-[#0d203d] to-[#0a172b] border-b border-borderDim px-3.5 py-2 flex items-center justify-between">
-              <span class="font-mono text-[11px] font-extrabold tracking-wider uppercase text-sky-400">PRIORITY ACTION QUEUE</span>
-              <span id="queueCountLbl" class="font-mono text-[10px] text-slate-400">OVERDUE + 14D</span>
-            </div>
-            <div id="priorityQueue" class="p-3 space-y-2 max-h-[340px] overflow-y-auto"></div>
-          </section>
-
-          <!-- 3. SCHEDULE BY GOVERNANCE LAYER (STACKED BI) -->
-          <section class="bg-panel border border-borderDim rounded-xl overflow-hidden">
-            <div class="bg-gradient-to-r from-[#0d203d] to-[#0a172b] border-b border-borderDim px-3.5 py-2 flex items-center justify-between">
-              <span class="font-mono text-[11px] font-extrabold tracking-wider uppercase text-sky-400">SCHEDULE BY LAYER</span>
-              <span class="font-mono text-[9px] text-slate-400">DONE / OVERDUE / SCHED</span>
-            </div>
-            <div id="layerChart" class="p-3.5 space-y-2.5"></div>
-          </section>
-
-          <!-- 4. CONTRACT & WARRANTY WATCH -->
-          <section class="bg-panel border border-borderDim rounded-xl overflow-hidden">
-            <div class="bg-gradient-to-r from-[#0d203d] to-[#0a172b] border-b border-borderDim px-3.5 py-2 flex items-center justify-between">
-              <span class="font-mono text-[11px] font-extrabold tracking-wider uppercase text-sky-400">CONTRACT &amp; WARRANTY WATCH</span>
-              <span class="font-mono text-[9px] text-slate-400">TOR ANCHORS</span>
-            </div>
-            <div id="warrantyWatch" class="p-3 space-y-2"></div>
-          </section>
-
-        </div>
-      </div>
-    </main>
+      </main>
+    </div>
   </div>
 
   <!-- =========================================================
-       3. MODALS (EVENT / SLA / KPI / UPDATE QTY / EVENT DETAIL)
+       3. MODALS (FULL LIFECYCLE CRUD FOR ADMIN & EDITOR)
        ========================================================= -->
+
+  <!-- Modal: Add / Edit Project -->
+  <div id="modalProject" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="w-full max-w-2xl bg-panel border border-borderBright rounded-xl overflow-hidden shadow-2xl max-h-[92vh] flex flex-col">
+      <div class="bg-[#0d203d] border-b border-borderDim px-4 py-3 flex items-center justify-between shrink-0">
+        <h3 id="projModalTitle" class="font-mono text-xs font-extrabold uppercase tracking-wider text-sky-400">+ Add New Project</h3>
+        <button onclick="closeModal('modalProject')" class="text-slate-400 hover:text-white text-sm font-bold">✕</button>
+      </div>
+      <form onsubmit="submitProject(event)" class="p-4 space-y-3 text-xs overflow-y-auto">
+        <input type="hidden" id="pEditId" />
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block font-mono text-[10px] text-slate-400 uppercase mb-1">Project Name *</label>
+            <input id="pName" type="text" required placeholder="e.g., Flood Early Warning Telemetry Network" class="w-full bg-[#06101f] border border-borderBright rounded-lg px-2.5 py-2 text-slate-100 outline-none focus:border-sky-400" />
+          </div>
+          <div>
+            <label class="block font-mono text-[10px] text-slate-400 uppercase mb-1">Status *</label>
+            <select id="pStatus" required class="w-full bg-[#06101f] border border-borderBright rounded-lg px-2.5 py-2 text-slate-100 outline-none">
+              <option>Active</option><option>Pipeline</option><option>On Hold</option><option>Completed</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block font-mono text-[10px] text-slate-400 uppercase mb-1">Contract Type *</label>
+            <select id="pType" required class="w-full bg-[#06101f] border border-borderBright rounded-lg px-2.5 py-2 text-slate-100 outline-none">
+              <option>Service/SLA</option><option>Hybrid</option><option>Supply/Delivery</option><option>Infrastructure</option><option>Software/IT</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-mono text-[10px] text-slate-400 uppercase mb-1">Supplier / Contractor</label>
+            <input id="pSupplier" type="text" placeholder="e.g., Komunidad / TBD (Pre-Award)" class="w-full bg-[#06101f] border border-borderBright rounded-lg px-2.5 py-2 text-slate-100 outline-none" />
+          </div>
+          <div>
+            <label class="block font-mono text-[10px] text-slate-400 uppercase mb-1">QCDRRMD Lead / Focal</label>
+            <input id="pLead" type="text" placeholder="e.g., EOC Operations" class="w-full bg-[#06101f] border border-borderBright rounded-lg px-2.5 py-2 text-slate-100 outline-none" />
+          </div>
+        </div>
+
+        <div class="pt-2 border-t border-borderDim">
+          <div class="font-mono text-[10px] font-bold uppercase text-sky-400 mb-2">Contract &amp; Warranty Timeline</div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div>
+              <label class="block font-mono text-[10px] text-slate-400 uppercase mb-1">NTP Date</label>
+              <input id="pNtp" type="date" class="w-full bg-[#06101f] border border-borderBright rounded-lg px-2 py-2 text-slate-100 outline-none" />
+            </div>
+            <div>
+              <label class="block font-mono text-[10px] text-slate-400 uppercase mb-1">Release / Go-Live</label>
+              <input id="pRelease" type="date" class="w-full bg-[#06101f] border border-borderBright rounded-lg px-2 py-2 text-slate-100 outline-none" />
+            </div>
+            <div>
+              <label class="block font-mono text-[10px] text-slate-400 uppercase mb-1">Contract End</label>
+              <input id="pContractEnd" type="date" class="w-full bg-[#06101f] border border-borderBright rounded-lg px-2 py-2 text-slate-100 outline-none" />
+            </div>
+            <div>
+              <label class="block font-mono text-[10px] text-slate-400 uppercase mb-1">Warranty End</label>
+              <input id="pWarrantyEnd" type="date" class="w-full bg-[#06101f] border border-borderBright rounded-lg px-2 py-2 text-slate-100 outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-2 border-t border-borderDim">
+          <div class="font-mono text-[10px] font-bold uppercase text-sky-400 mb-2">TOR SLA Thresholds (Used to Auto-Grade Tickets)</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block font-mono text-[10px] text-slate-400 uppercase mb-1">Min Uptime (%)</label>
+              <input id="pUptime" type="number" step="0.1" min="0" max="100" placeholder="99" class="w-full bg-[#06101f] border border-borderBright rounded-lg px-2.5 py-2 text-slate-100 outline-none font-mono" />
+            </div>
+            <div>
+              <label class="block font-mono text-[10px] text-slate-400 uppercase mb-1">Max Response (hrs)</label>
+              <input id="pMaxResp" type="number" step="0.5" min="0" placeholder="4" class="w-full bg-[#06101f] border border-borderBright rounded-lg px-2.5 py-2 text-slate-100 outline-none font-mono" />
+            </div>
+            <div>
+              <label class="block font-mono text-[10px] text-slate-400 uppercase mb-1">Max Resolution (hrs)</label>
+              <input id="pMaxRes" type="number" step="0.5" min="0" placeholder="24" class="w-full bg-[#06101f] border border-borderBright rounded-lg px-2.5 py-2 text-slate-100 outline-none font-mono" />
+            </div>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-borderDim">
+          <button type="button" onclick="closeModal('modalProject')" class="px-3.5 py-2 rounded-lg bg-card border border-borderBright text-slate-300 font-mono text-[10px] font-bold uppercase">Cancel</button>
+          <button id="btnProjSubmit" type="submit" class="px-4 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-mono text-[10px] font-extrabold uppercase">Save Project</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- Modal: Add Schedule Event -->
   <div id="modalEvent" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
@@ -519,6 +917,79 @@
     </div>
   </div>
 
+  <!-- Modal: Add Production Deliverable -->
+  <div id="modalProduction" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="w-full max-w-lg bg-panel border border-borderBright rounded-xl overflow-hidden shadow-2xl">
+      <div class="bg-[#0d203d] border-b border-borderDim px-4 py-3 flex items-center justify-between">
+        <h3 class="font-mono text-xs font-extrabold uppercase tracking-wider text-sky-400">+ Add Production Deliverable</h3>
+        <button onclick="closeModal('modalProduction')" class="text-slate-400 hover:text-white text-sm font-bold">✕</button>
+      </div>
+      <form onsubmit="submitProduction(event)" class="p-4 space-y-3 text-xs">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-mono text-[10px] text-slate-400 uppercase mb-1">Project *</label>
+            <select id="prProj" required class="w-full bg-[#06101f] border border-borderBright rounded-lg px-2.5 py-2 text-slate-100 outline-none"></select>
+          </div>
+          <div>
+            <label class="block font-mono text-[10px] text-slate-400 uppercase mb-1">Unit *</label>
+            <input id="prUnit" type="text" required placeholder="e.g., units, sets, stations" class="w-full bg-[#06101f] border border-borderBright rounded-lg px-2.5 py-2 text-slate-100 outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-mono text-[10px] text-slate-400 uppercase mb-1">Deliverable Description *</label>
+          <input id="prDeliverable" type="text" required placeholder="e.g., Digital Handheld Radios (VHF/UHF)" class="w-full bg-[#06101f] border border-borderBright rounded-lg px-2.5 py-2 text-slate-100 outline-none" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-mono text-[10px] text-slate-400 uppercase mb-1">Start Date</label>
+            <input id="prStart" type="date" class="w-full bg-[#06101f] border border-borderBright rounded-lg px-2.5 py-2 text-slate-100 outline-none" />
+          </div>
+          <div>
+            <label class="block font-mono text-[10px] text-slate-400 uppercase mb-1">Due Date</label>
+            <input id="prDue" type="date" class="w-full bg-[#06101f] border border-borderBright rounded-lg px-2.5 py-2 text-slate-100 outline-none" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-mono text-[10px] text-slate-400 uppercase mb-1">Target Qty *</label>
+            <input id="prTargetQty" type="number" step="any" min="1" required placeholder="50" class="w-full bg-[#06101f] border border-borderBright rounded-lg px-2.5 py-2 text-slate-100 outline-none font-mono" />
+          </div>
+          <div>
+            <label class="block font-mono text-[10px] text-slate-400 uppercase mb-1">Actual Qty</label>
+            <input id="prActualQty" type="number" step="any" min="0" value="0" class="w-full bg-[#06101f] border border-borderBright rounded-lg px-2.5 py-2 text-slate-100 outline-none font-mono" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-borderDim">
+          <button type="button" onclick="closeModal('modalProduction')" class="px-3.5 py-2 rounded-lg bg-card border border-borderBright text-slate-300 font-mono text-[10px] font-bold uppercase">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-mono text-[10px] font-extrabold uppercase">Save Deliverable</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Update Production Qty -->
+  <div id="modalQty" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="w-full max-w-md bg-panel border border-borderBright rounded-xl overflow-hidden shadow-2xl">
+      <div class="bg-[#0d203d] border-b border-borderDim px-4 py-3 flex items-center justify-between">
+        <h3 class="font-mono text-xs font-extrabold uppercase tracking-wider text-sky-400">Update Production Quantity</h3>
+        <button onclick="closeModal('modalQty')" class="text-slate-400 hover:text-white text-sm font-bold">✕</button>
+      </div>
+      <form onsubmit="submitQty(event)" class="p-4 space-y-3 text-xs">
+        <input type="hidden" id="qtyItemId" />
+        <div id="qtyItemDesc" class="text-slate-200 font-semibold leading-snug bg-card border border-borderDim rounded-lg p-2.5"></div>
+        <div>
+          <label class="block font-mono text-[10px] text-slate-400 uppercase mb-1">Actual Delivered / Completed Quantity *</label>
+          <input id="qtyActual" type="number" step="any" min="0" required class="w-full bg-[#06101f] border border-borderBright rounded-lg px-3 py-2 text-sm text-slate-100 outline-none font-mono" />
+          <div id="qtyTargetHint" class="font-mono text-[10px] text-slate-400 mt-1"></div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-borderDim">
+          <button type="button" onclick="closeModal('modalQty')" class="px-3.5 py-2 rounded-lg bg-card border border-borderBright text-slate-300 font-mono text-[10px] font-bold uppercase">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-mono text-[10px] font-extrabold uppercase">Update Sheet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Modal: Add SLA Ticket -->
   <div id="modalSla" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
     <div class="w-full max-w-lg bg-panel border border-borderBright rounded-xl overflow-hidden shadow-2xl">
@@ -567,6 +1038,38 @@
     </div>
   </div>
 
+  <!-- Modal: Resolve / Update SLA Ticket -->
+  <div id="modalResolveSla" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="w-full max-w-md bg-panel border border-borderBright rounded-xl overflow-hidden shadow-2xl">
+      <div class="bg-[#0d203d] border-b border-borderDim px-4 py-3 flex items-center justify-between">
+        <h3 class="font-mono text-xs font-extrabold uppercase tracking-wider text-amber-400">Update / Resolve SLA Ticket</h3>
+        <button onclick="closeModal('modalResolveSla')" class="text-slate-400 hover:text-white text-sm font-bold">✕</button>
+      </div>
+      <form onsubmit="submitResolveSla(event)" class="p-4 space-y-3 text-xs">
+        <input type="hidden" id="resSlaId" />
+        <div id="resSlaSummary" class="text-slate-200 font-semibold leading-snug bg-card border border-borderDim rounded-lg p-2.5"></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-mono text-[10px] text-slate-400 uppercase mb-1">Acknowledged Time</label>
+            <input id="resSlaAck" type="datetime-local" class="w-full bg-[#06101f] border border-borderBright rounded-lg px-2.5 py-2 text-slate-100 outline-none" />
+          </div>
+          <div>
+            <label class="block font-mono text-[10px] text-slate-400 uppercase mb-1">Resolved Time</label>
+            <input id="resSlaResolved" type="datetime-local" class="w-full bg-[#06101f] border border-borderBright rounded-lg px-2.5 py-2 text-slate-100 outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-mono text-[10px] text-slate-400 uppercase mb-1">Resolution Remarks</label>
+          <textarea id="resSlaRemarks" rows="2" class="w-full bg-[#06101f] border border-borderBright rounded-lg px-2.5 py-2 text-slate-100 outline-none"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-borderDim">
+          <button type="button" onclick="closeModal('modalResolveSla')" class="px-3.5 py-2 rounded-lg bg-card border border-borderBright text-slate-300 font-mono text-[10px] font-bold uppercase">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-mono text-[10px] font-extrabold uppercase">Update Ticket</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Modal: Add KPI Score -->
   <div id="modalKpi" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
     <div class="w-full max-w-lg bg-panel border border-borderBright rounded-xl overflow-hidden shadow-2xl">
@@ -601,7 +1104,7 @@
             <input id="kpiWeight" type="number" step="0.1" min="0" max="100" required placeholder="25" class="w-full bg-[#06101f] border border-borderBright rounded-lg px-2.5 py-2 text-slate-100 outline-none font-mono" />
           </div>
           <div>
-            <label class="block font-mono text-[10px] text-slate-400 uppercase mb-1">Score (%) (leave blank if pending)</label>
+            <label class="block font-mono text-[10px] text-slate-400 uppercase mb-1">Score (%) (blank if pending)</label>
             <input id="kpiScore" type="number" step="0.1" min="0" max="100" placeholder="92" class="w-full bg-[#06101f] border border-borderBright rounded-lg px-2.5 py-2 text-slate-100 outline-none font-mono" />
           </div>
         </div>
@@ -621,24 +1124,27 @@
     </div>
   </div>
 
-  <!-- Modal: Update Production Qty -->
-  <div id="modalQty" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+  <!-- Modal: Grade / Update Existing KPI -->
+  <div id="modalEditKpi" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
     <div class="w-full max-w-md bg-panel border border-borderBright rounded-xl overflow-hidden shadow-2xl">
       <div class="bg-[#0d203d] border-b border-borderDim px-4 py-3 flex items-center justify-between">
-        <h3 class="font-mono text-xs font-extrabold uppercase tracking-wider text-sky-400">Update Production Quantity</h3>
-        <button onclick="closeModal('modalQty')" class="text-slate-400 hover:text-white text-sm font-bold">✕</button>
+        <h3 class="font-mono text-xs font-extrabold uppercase tracking-wider text-emerald-400">Grade Supplier KPI Criterion</h3>
+        <button onclick="closeModal('modalEditKpi')" class="text-slate-400 hover:text-white text-sm font-bold">✕</button>
       </div>
-      <form onsubmit="submitQty(event)" class="p-4 space-y-3 text-xs">
-        <input type="hidden" id="qtyItemId" />
-        <div id="qtyItemDesc" class="text-slate-200 font-semibold leading-snug bg-card border border-borderDim rounded-lg p-2.5"></div>
+      <form onsubmit="submitEditKpi(event)" class="p-4 space-y-3 text-xs">
+        <input type="hidden" id="editKpiId" />
+        <div id="editKpiDesc" class="text-slate-200 font-semibold leading-snug bg-card border border-borderDim rounded-lg p-2.5"></div>
         <div>
-          <label class="block font-mono text-[10px] text-slate-400 uppercase mb-1">Actual Delivered / Completed Quantity *</label>
-          <input id="qtyActual" type="number" step="any" min="0" required class="w-full bg-[#06101f] border border-borderBright rounded-lg px-3 py-2 text-sm text-slate-100 outline-none font-mono" />
-          <div id="qtyTargetHint" class="font-mono text-[10px] text-slate-400 mt-1"></div>
+          <label class="block font-mono text-[10px] text-slate-400 uppercase mb-1">Score (%) — 0 to 100</label>
+          <input id="editKpiScore" type="number" step="0.1" min="0" max="100" placeholder="92.5" class="w-full bg-[#06101f] border border-borderBright rounded-lg px-3 py-2 text-sm text-slate-100 outline-none font-mono" />
+        </div>
+        <div>
+          <label class="block font-mono text-[10px] text-slate-400 uppercase mb-1">Evaluator Notes</label>
+          <textarea id="editKpiNotes" rows="2" class="w-full bg-[#06101f] border border-borderBright rounded-lg px-2.5 py-2 text-slate-100 outline-none"></textarea>
         </div>
         <div class="flex justify-end gap-2 pt-2 border-t border-borderDim">
-          <button type="button" onclick="closeModal('modalQty')" class="px-3.5 py-2 rounded-lg bg-card border border-borderBright text-slate-300 font-mono text-[10px] font-bold uppercase">Cancel</button>
-          <button type="submit" class="px-4 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-mono text-[10px] font-extrabold uppercase">Update Sheet</button>
+          <button type="button" onclick="closeModal('modalEditKpi')" class="px-3.5 py-2 rounded-lg bg-card border border-borderBright text-slate-300 font-mono text-[10px] font-bold uppercase">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-mono text-[10px] font-extrabold uppercase">Save Score</button>
         </div>
       </form>
     </div>
@@ -659,25 +1165,27 @@
   <div id="toastContainer" class="fixed bottom-4 right-4 z-[999] flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- =========================================================
-       4. APPLICATION LOGIC (STRICT SERVER-VERIFIED API CLIENT)
+       4. APPLICATION LOGIC (v4 SIDEBAR + PROJECTS HUB + RBAC)
        ========================================================= -->
   <script>
     // =========================================================================
-    // CONFIGURE YOUR STANDALONE APPS SCRIPT /exec URL HERE
+    // ACTIVE STANDALONE APPS SCRIPT /exec URL
     // =========================================================================
-    const API_URL = "https://script.google.com/macros/s/AKfycbwKzwEsjQm9e-849gzlNGqd5MH6an-aZYkVmS-qoENfFfEqnUSPm2zfSJEGF05C7cKNcA/exec";
+    const API_URL = "https://script.google.com/macros/s/AKfycbwKzwEsjQm9e-849gzlNGqd5MH6an-aZYkVmS-qoENFfFEqnUSPm2zfSJEGF05C7cKNcA/exec";
 
     // =========================================================================
     // APPLICATION STATE
     // =========================================================================
-    const SESSION_KEY = "qcdrrmd_pm_session_v3";
-    let AUTH = null;       // { email, pass }
-    let USER = null;       // { email, name, role }
-    let SHEET_URL = null;  // Populated ONLY for ADMIN accounts by Code.gs
-    let DB = null;         // Live payload from Code.gs
-    let ACTIVE_TAB = "tabCalendar";
+    const SESSION_KEY = "qcdrrmd_pm_session_v4";
+    let AUTH = null;            // { email, pass }
+    let USER = null;            // { email, name, role }
+    let SHEET_URL = null;       // Returned ONLY for ADMIN accounts by Code.gs
+    let DB = null;              // Live payload from Code.gs
+    let ACTIVE_VIEW = "viewOverview";
+    let DOSSIER_PROJ_ID = null; // Non-null when viewing a single project inside Projects Hub
+    let DOSSIER_TAB = "dTabSched";
     let CAL_YEAR = 2026;
-    let CAL_MONTH = 11;    // 0-indexed (11 = December)
+    let CAL_MONTH = 11;
 
     const FILTERS = {
       projectId: "ALL",
@@ -685,6 +1193,16 @@
       category: "ALL",
       status: "ALL",
       search: ""
+    };
+
+    const VIEW_META = {
+      viewOverview:   { title: "COMMAND OVERVIEW",       sub: "CENTRALIZED CONTRACT GOVERNANCE • SCHEDULE • SLA • KPI TELEMETRY" },
+      viewProjects:   { title: "PROJECTS HUB",           sub: "PROJECT REGISTRY • CONTRACT ONBOARDING • SINGLE-PROJECT DOSSIERS" },
+      viewCalendar:   { title: "MASTER CALENDAR",        sub: "MONTHLY GOVERNANCE SCHEDULE & MILESTONE TRACKER" },
+      viewSchedule:   { title: "SCHEDULE LOG",           sub: "FILTERABLE OPERATIONS, TWG, MANAGEMENT & CONTRACT DELIVERABLES" },
+      viewProduction: { title: "PRODUCTION PACING",      sub: "DELIVERY RUN-RATE TRACKER VS. EXPECTED TIMELINE PACING" },
+      viewSla:        { title: "SLA & DOWNTIME",         sub: "INCIDENT RESPONSE & RESOLUTION COMPLIANCE AGAINST TOR THRESHOLDS" },
+      viewKpi:        { title: "SUPPLIER KPI SCORECARD", sub: "WEIGHTED PERFORMANCE CHECKLIST & QUARTERLY RATINGS" }
     };
 
     // =========================================================================
@@ -706,6 +1224,16 @@
     function pctStr(val, digits = 1) {
       if (val === null || val === undefined || isNaN(val)) return "—";
       return (Number(val) * 100).toFixed(digits) + "%";
+    }
+
+    function initialsOf(name) {
+      const parts = String(name || "U").trim().split(/\s+/);
+      return (parts[0][0] + (parts[1] ? parts[1][0] : "")).toUpperCase();
+    }
+
+    function toDatetimeLocalValue(str) {
+      if (!str) return "";
+      return String(str).replace(" ", "T").slice(0, 16);
     }
 
     function showToast(msg, type = "info") {
@@ -737,22 +1265,92 @@
     function togglePassVisibility() {
       const inp = document.getElementById("loginPass");
       const btn = document.getElementById("btnTogglePass");
-      if (inp.type === "password") {
-        inp.type = "text";
-        btn.textContent = "HIDE";
-      } else {
-        inp.type = "password";
-        btn.textContent = "SHOW";
-      }
+      if (inp.type === "password") { inp.type = "text"; btn.textContent = "HIDE"; }
+      else { inp.type = "password"; btn.textContent = "SHOW"; }
     }
 
     // =========================================================================
-    // API CLIENT (ALL CALLS AUTHENTICATED VIA POST text/plain TO AVOID CORS)
+    // SIDEBAR & MULTI-VIEW NAVIGATION
+    // =========================================================================
+    function openMobileSidebar() {
+      document.getElementById("appSidebar").classList.remove("-translate-x-full");
+      document.getElementById("sidebarBackdrop").classList.remove("hidden");
+    }
+
+    function closeMobileSidebar() {
+      document.getElementById("appSidebar").classList.add("-translate-x-full");
+      document.getElementById("sidebarBackdrop").classList.add("hidden");
+    }
+
+    function toggleSidebarCollapse() {
+      document.getElementById("appSidebar").classList.toggle("collapsed");
+    }
+
+    function navigateTo(viewId, opts = {}) {
+      ACTIVE_VIEW = viewId;
+      if (viewId !== "viewProjects" || !opts.keepDossier) {
+        DOSSIER_PROJ_ID = opts.dossierProjectId || null;
+      }
+
+      document.querySelectorAll(".app-view").forEach(v => {
+        if (v.id === viewId) v.classList.remove("hidden");
+        else v.classList.add("hidden");
+      });
+
+      document.querySelectorAll(".sb-nav-btn").forEach(b => {
+        if (b.dataset.view === viewId) {
+          b.className = "sb-nav-btn w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-lg text-xs font-bold transition bg-[#102647] text-sky-300 border border-sky-400/50 shadow-[0_0_14px_rgba(56,189,248,0.14)]";
+        } else {
+          b.className = "sb-nav-btn w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-lg text-xs font-semibold transition text-slate-300 hover:text-white hover:bg-white/5 border border-transparent";
+        }
+      });
+
+      updateTopHeaderTitle();
+      closeMobileSidebar();
+      if (DB) renderAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function updateTopHeaderTitle() {
+      const meta = VIEW_META[ACTIVE_VIEW] || VIEW_META.viewOverview;
+      if (ACTIVE_VIEW === "viewProjects" && DOSSIER_PROJ_ID && DB) {
+        const p = (DB.projects || []).find(x => x.id === DOSSIER_PROJ_ID);
+        document.getElementById("topViewTitle").textContent = `PROJECTS HUB  ›  ${DOSSIER_PROJ_ID}`;
+        document.getElementById("topViewSubtitle").textContent = p ? `${p.name} • ${p.supplier}` : meta.sub;
+      } else {
+        document.getElementById("topViewTitle").textContent = meta.title;
+        document.getElementById("topViewSubtitle").textContent = meta.sub;
+      }
+    }
+
+    function openProjectDossier(pid) {
+      DOSSIER_PROJ_ID = pid;
+      DOSSIER_TAB = "dTabSched";
+      navigateTo("viewProjects", { keepDossier: true, dossierProjectId: pid });
+    }
+
+    function closeProjectDossier() {
+      DOSSIER_PROJ_ID = null;
+      updateTopHeaderTitle();
+      renderProjectsHub();
+    }
+
+    function jumpToOverdue() {
+      FILTERS.status = "Overdue";
+      document.getElementById("fltStatus").value = "Overdue";
+      navigateTo("viewSchedule");
+    }
+
+    function jumpToUpcoming() {
+      FILTERS.status = "Scheduled";
+      document.getElementById("fltStatus").value = "Scheduled";
+      navigateTo("viewSchedule");
+    }
+
+    // =========================================================================
+    // API CLIENT
     // =========================================================================
     async function callApi(action, extra = {}) {
-      if (!API_URL || API_URL.includes("PASTE_YOUR_EXEC_URL_HERE")) {
-        throw new Error("API_URL is not configured yet in index.html.");
-      }
       if (!AUTH || !AUTH.email || !AUTH.pass) {
         throw new Error("Session credentials missing. Please sign in.");
       }
@@ -762,19 +1360,12 @@
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(Object.assign({ action: action, auth: AUTH }, extra))
       });
-      if (!res.ok) {
-        throw new Error("HTTP " + res.status + " from Apps Script endpoint.");
-      }
+      if (!res.ok) throw new Error("HTTP " + res.status + " from Apps Script endpoint.");
       const text = await res.text();
       let data;
-      try {
-        data = JSON.parse(text);
-      } catch (e) {
-        throw new Error("Unexpected response from API. Ensure Code.gs is deployed as 'Anyone' with a New version.");
-      }
-      if (!data.ok) {
-        throw new Error(data.error || "Request rejected by server.");
-      }
+      try { data = JSON.parse(text); }
+      catch (e) { throw new Error("Unexpected response from API. Ensure Code.gs v4 is deployed as 'Anyone' with a New version."); }
+      if (!data.ok) throw new Error(data.error || "Request rejected by server.");
       return data;
     }
 
@@ -795,7 +1386,7 @@
     }
 
     // =========================================================================
-    // AUTHENTICATION FLOW (OPERATIONS GATE)
+    // AUTHENTICATION FLOW
     // =========================================================================
     async function handleLogin(e) {
       e.preventDefault();
@@ -832,10 +1423,7 @@
 
     function handleLogout() {
       sessionStorage.removeItem(SESSION_KEY);
-      AUTH = null;
-      USER = null;
-      SHEET_URL = null;
-      DB = null;
+      AUTH = null; USER = null; SHEET_URL = null; DB = null; DOSSIER_PROJ_ID = null;
       document.getElementById("loginPass").value = "";
       document.getElementById("loginError").classList.add("hidden");
       document.getElementById("appShell").classList.add("hidden");
@@ -853,9 +1441,7 @@
       } catch (err) {
         setSyncState("error");
         showToast(err.message || "Refresh failed.", "error");
-        if (/invalid|required|unauthorized/i.test(err.message || "")) {
-          handleLogout();
-        }
+        if (/invalid|required|unauthorized/i.test(err.message || "")) handleLogout();
       }
     }
 
@@ -864,7 +1450,6 @@
       USER = data.user || USER;
       SHEET_URL = data.sheetUrl || null;
 
-      // Sync calendar initial month to server's today on first load
       if (data.today && /^\d{4}-\d{2}-\d{2}$/.test(data.today) && !window.__calInitDone) {
         const parts = data.today.split("-").map(Number);
         CAL_YEAR = parts[0];
@@ -872,10 +1457,13 @@
         window.__calInitDone = true;
       }
 
-      // Header role & identity
-      document.getElementById("hdrUserName").textContent = USER ? USER.name : "—";
-      const roleEl = document.getElementById("hdrUserRole");
+      // User identity & role badges
+      const uName = USER ? USER.name : "—";
       const role = USER ? USER.role : "VIEWER";
+      document.getElementById("hdrUserName").textContent = uName;
+      document.getElementById("sbAvatar").textContent = initialsOf(uName);
+
+      const roleEl = document.getElementById("hdrUserRole");
       roleEl.textContent = role;
       roleEl.className = "px-1.5 py-0.5 rounded font-mono text-[9px] font-extrabold uppercase tracking-wider border " + (
         role === "ADMIN"
@@ -885,18 +1473,16 @@
           : "bg-slate-700/50 text-slate-300 border-slate-500/60"
       );
 
-      // Role-gated action toolbar
-      const edActions = document.getElementById("editorActions");
-      const sheetBtn = document.getElementById("adminSheetBtn");
-      const viewerBadge = document.getElementById("viewerModeBadge");
+      // Role-gated UI elements
+      document.querySelectorAll(".write-only").forEach(el => {
+        if (canWrite()) el.classList.remove("hidden");
+        else el.classList.add("hidden");
+      });
 
-      if (canWrite()) {
-        edActions.classList.remove("hidden");
-        viewerBadge.classList.add("hidden");
-      } else {
-        edActions.classList.add("hidden");
-        viewerBadge.classList.remove("hidden");
-      }
+      const sbQuick = document.getElementById("sbQuickActions");
+      const sheetBtn = document.getElementById("adminSheetBtn");
+      if (canWrite()) sbQuick.classList.remove("hidden");
+      else sbQuick.classList.add("hidden");
 
       if (role === "ADMIN" && SHEET_URL) {
         sheetBtn.href = SHEET_URL;
@@ -905,36 +1491,33 @@
         sheetBtn.classList.add("hidden");
       }
 
-      // Hide/show Action table columns
       document.querySelectorAll(".action-col").forEach(th => {
         th.style.display = canWrite() ? "" : "none";
       });
 
       populateDropdowns();
-      renderDashboard();
+      renderAll();
       setSyncState("live");
     }
 
     // =========================================================================
-    // FILTERS & SELECTORS
+    // DROPDOWNS & SCOPED DATA
     // =========================================================================
     function populateDropdowns() {
       const projects = (DB && DB.projects) || [];
       const projSel = document.getElementById("fltProject");
       const prevProj = FILTERS.projectId;
-      projSel.innerHTML = `<option value="ALL">All Projects (${projects.length})</option>` +
-        projects.map(p => `<option value="${esc(p.id)}">${esc(p.id)} • ${esc(p.name)}</option>`).join("");
+      projSel.innerHTML = `<option value="ALL" class="bg-[#06101f]">All Projects (${projects.length})</option>` +
+        projects.map(p => `<option value="${esc(p.id)}" class="bg-[#06101f]">${esc(p.id)} • ${esc(p.name)}</option>`).join("");
       projSel.value = projects.some(p => p.id === prevProj) ? prevProj : "ALL";
       FILTERS.projectId = projSel.value;
 
-      // Modal project dropdowns
       const modalOpts = projects.map(p => `<option value="${esc(p.id)}">${esc(p.id)} — ${esc(p.name)}</option>`).join("");
-      ["evProj", "slaProj", "kpiProj"].forEach(id => {
+      ["evProj", "prProj", "slaProj", "kpiProj"].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.innerHTML = modalOpts;
       });
 
-      // Categories from schedule
       const cats = [...new Set(((DB && DB.schedule) || []).map(e => e.category).filter(Boolean))].sort();
       const catSel = document.getElementById("fltCategory");
       const prevCat = FILTERS.category;
@@ -944,112 +1527,106 @@
       FILTERS.category = catSel.value;
     }
 
-    function applyFilters() {
+    function onGlobalProjectChange() {
       FILTERS.projectId = document.getElementById("fltProject").value;
+      renderAll();
+    }
+
+    function applyScheduleFilters() {
       FILTERS.layer = document.getElementById("fltLayer").value;
       FILTERS.category = document.getElementById("fltCategory").value;
       FILTERS.status = document.getElementById("fltStatus").value;
       FILTERS.search = (document.getElementById("fltSearch").value || "").trim().toLowerCase();
-      renderDashboard();
+      renderScheduleView();
     }
 
-    function resetFilters() {
-      FILTERS.projectId = "ALL";
-      FILTERS.layer = "ALL";
-      FILTERS.category = "ALL";
-      FILTERS.status = "ALL";
-      FILTERS.search = "";
-      document.getElementById("fltProject").value = "ALL";
+    function resetScheduleFilters() {
+      FILTERS.layer = "ALL"; FILTERS.category = "ALL"; FILTERS.status = "ALL"; FILTERS.search = "";
       document.getElementById("fltLayer").value = "ALL";
       document.getElementById("fltCategory").value = "ALL";
       document.getElementById("fltStatus").value = "ALL";
       document.getElementById("fltSearch").value = "";
-      renderDashboard();
+      renderScheduleView();
     }
 
-    function toggleProject(pid) {
-      FILTERS.projectId = (FILTERS.projectId === pid) ? "ALL" : pid;
-      document.getElementById("fltProject").value = FILTERS.projectId;
-      renderDashboard();
-    }
-
-    function getFilteredData() {
-      const q = FILTERS.search;
+    function getProjectScoped() {
       const matchProj = (pid) => FILTERS.projectId === "ALL" || pid === FILTERS.projectId;
+      return {
+        projects:   (DB.projects || []).filter(p => matchProj(p.id)),
+        schedule:   (DB.schedule || []).filter(e => matchProj(e.projectId)),
+        production: (DB.production || []).filter(pr => matchProj(pr.projectId)),
+        slaLog:     (DB.slaLog || []).filter(t => matchProj(t.projectId)),
+        kpis:       (DB.kpis || []).filter(k => matchProj(k.projectId))
+      };
+    }
 
-      const projects = (DB.projects || []).filter(p => matchProj(p.id));
-      const schedule = (DB.schedule || []).filter(e => {
-        if (!matchProj(e.projectId)) return false;
-        if (FILTERS.layer !== "ALL" && e.layer !== FILTERS.layer) return false;
-        if (FILTERS.category !== "ALL" && e.category !== FILTERS.category) return false;
-        if (FILTERS.status !== "ALL" && e.status !== FILTERS.status) return false;
-        if (q) {
-          const hay = `${e.id} ${e.projectId} ${e.projectName} ${e.layer} ${e.category} ${e.activity} ${e.deliverable} ${e.participants} ${e.status}`.toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
-        return true;
-      });
-      const production = (DB.production || []).filter(pr => {
-        if (!matchProj(pr.projectId)) return false;
-        if (q) {
-          const hay = `${pr.id} ${pr.projectId} ${pr.projectName} ${pr.deliverable} ${pr.pacingStatus}`.toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
-        return true;
-      });
-      const slaLog = (DB.slaLog || []).filter(t => {
-        if (!matchProj(t.projectId)) return false;
-        if (q) {
-          const hay = `${t.id} ${t.projectId} ${t.asset} ${t.issue} ${t.remarks} ${t.respMet} ${t.resMet}`.toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
-        return true;
-      });
-      const kpis = (DB.kpis || []).filter(k => {
-        if (!matchProj(k.projectId)) return false;
-        if (q) {
-          const hay = `${k.id} ${k.projectId} ${k.period} ${k.category} ${k.criterion} ${k.targetStd} ${k.band} ${k.notes}`.toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
-        return true;
-      });
+    function calcProjectStats(pid) {
+      const pSched = (DB.schedule || []).filter(e => e.projectId === pid);
+      const dated = pSched.filter(e => e.status !== "Planned");
+      const done = dated.filter(e => e.status === "Done");
+      const overdue = pSched.filter(e => e.status === "Overdue").length;
+      const schedPct = dated.length ? (done.length / dated.length) : 0;
 
-      return { projects, schedule, production, slaLog, kpis };
+      const pProd = (DB.production || []).filter(pr => pr.projectId === pid);
+      const prodPct = pProd.length ? pProd.reduce((a, x) => a + (x.actualPct || 0), 0) / pProd.length : null;
+
+      const pKpis = (DB.kpis || []).filter(k => k.projectId === pid && k.score !== null && k.score !== undefined);
+      const wtSum = pKpis.reduce((a, k) => a + (k.weight || 0), 0);
+      const kpiAvg = wtSum > 0 ? (pKpis.reduce((a, k) => a + (k.weightedScore || 0), 0) / wtSum) : null;
+
+      const pSla = (DB.slaLog || []).filter(t => t.projectId === pid);
+      const openSla = pSla.filter(t => !t.resolvedDT).length;
+
+      return { totalSched: pSched.length, datedCnt: dated.length, doneCnt: done.length, overdue, schedPct, prodPct, kpiAvg, openSla, slaCnt: pSla.length };
     }
 
     // =========================================================================
     // MASTER RENDERER
     // =========================================================================
-    function renderDashboard() {
+    function renderAll() {
       if (!DB) return;
-      const f = getFilteredData();
+      const scoped = getProjectScoped();
 
-      renderTickerAndCompliance(f);
-      renderKpiStrip(f);
-      renderPortfolioCards();
-      renderCalendar(f.schedule);
-      renderScheduleTable(f.schedule);
-      renderProductionTable(f.production);
-      renderSlaTable(f.slaLog);
-      renderKpiTable(f.kpis);
-      renderDonut(f.schedule);
-      renderPriorityQueue(f.schedule);
-      renderLayerChart(f.schedule);
-      renderWarrantyWatch(f.projects);
+      renderSidebarBadges(scoped);
+      renderTickerAndCompliance(scoped);
+      updateTopHeaderTitle();
+
+      if (ACTIVE_VIEW === "viewOverview")   renderOverviewView(scoped);
+      if (ACTIVE_VIEW === "viewProjects")   renderProjectsHub();
+      if (ACTIVE_VIEW === "viewCalendar")   renderCalendar(scoped.schedule);
+      if (ACTIVE_VIEW === "viewSchedule")   renderScheduleView();
+      if (ACTIVE_VIEW === "viewProduction") renderProductionView();
+      if (ACTIVE_VIEW === "viewSla")        renderSlaView();
+      if (ACTIVE_VIEW === "viewKpi")        renderKpiView();
     }
 
-    function renderTickerAndCompliance(f) {
-      const overdue = f.schedule.filter(e => e.status === "Overdue");
-      const upcoming = f.schedule.filter(e => e.status === "Scheduled" && e.daysUntil !== null && e.daysUntil >= 0 && e.daysUntil <= 14);
-      const slaBreach = f.slaLog.filter(t => t.respMet === "No" || t.resMet === "No");
+    function renderSidebarBadges(scoped) {
+      document.getElementById("navBadgeProjects").textContent = (DB.projects || []).length;
+      document.getElementById("navBadgeProduction").textContent = scoped.production.length;
+
+      const overdueCnt = scoped.schedule.filter(e => e.status === "Overdue").length;
+      const ovBadge = document.getElementById("navBadgeOverdue");
+      if (overdueCnt > 0) { ovBadge.textContent = overdueCnt; ovBadge.classList.remove("hidden"); }
+      else ovBadge.classList.add("hidden");
+
+      const openOrBreach = scoped.slaLog.filter(t => !t.resolvedDT || t.respMet === "No" || t.resMet === "No").length;
+      const slaBadge = document.getElementById("navBadgeSla");
+      if (openOrBreach > 0) { slaBadge.textContent = openOrBreach; slaBadge.classList.remove("hidden"); }
+      else slaBadge.classList.add("hidden");
+    }
+
+    function renderTickerAndCompliance(scoped) {
+      const overdue = scoped.schedule.filter(e => e.status === "Overdue");
+      const upcoming = scoped.schedule.filter(e => e.status === "Scheduled" && e.daysUntil !== null && e.daysUntil >= 0 && e.daysUntil <= 14);
+      const slaBreach = scoped.slaLog.filter(t => t.respMet === "No" || t.resMet === "No");
 
       const compBox = document.getElementById("complianceBox");
       const compVal = document.getElementById("complianceVal");
       if (overdue.length > 0 || slaBreach.length > 0) {
-        compBox.className = "min-w-[122px] px-3 py-1 rounded-md text-center border border-red-400 bg-red-600/90 text-white shadow-[0_0_16px_rgba(239,68,68,0.45)] transition-all";
+        compBox.className = "min-w-[116px] px-2.5 py-1 rounded-md text-center border border-red-400 bg-red-600/90 text-white shadow-[0_0_14px_rgba(239,68,68,0.45)]";
         compVal.textContent = "ACTION REQ";
       } else {
-        compBox.className = "min-w-[122px] px-3 py-1 rounded-md text-center border border-emerald-400/70 bg-emerald-600/25 text-emerald-200 transition-all";
+        compBox.className = "min-w-[116px] px-2.5 py-1 rounded-md text-center border border-emerald-400/70 bg-emerald-600/25 text-emerald-200";
         compVal.textContent = "NOMINAL";
       }
 
@@ -1071,144 +1648,274 @@
       }
     }
 
-    function renderKpiStrip(f) {
-      const activeCnt = f.projects.filter(p => p.status === "Active").length;
-      const pipeCnt = f.projects.filter(p => p.status === "Pipeline").length;
+    // =========================================================================
+    // VIEW 1: COMMAND OVERVIEW
+    // =========================================================================
+    function renderOverviewView(scoped) {
+      // 6 Clickable KPI Tiles
+      const activeCnt = scoped.projects.filter(p => p.status === "Active").length;
+      const pipeCnt = scoped.projects.filter(p => p.status === "Pipeline").length;
 
-      const dated = f.schedule.filter(e => e.status !== "Planned");
+      const dated = scoped.schedule.filter(e => e.status !== "Planned");
       const done = dated.filter(e => e.status === "Done");
       const schedPct = dated.length ? (done.length / dated.length) : null;
 
-      const overdueCnt = f.schedule.filter(e => e.status === "Overdue").length;
-      const upcomingCnt = f.schedule.filter(e => e.status === "Scheduled" && e.daysUntil !== null && e.daysUntil >= 0 && e.daysUntil <= 14).length;
+      const overdueCnt = scoped.schedule.filter(e => e.status === "Overdue").length;
+      const upcomingCnt = scoped.schedule.filter(e => e.status === "Scheduled" && e.daysUntil !== null && e.daysUntil >= 0 && e.daysUntil <= 14).length;
 
-      const gradedSla = f.slaLog.filter(t => t.respMet === "Yes" || t.respMet === "No");
+      const gradedSla = scoped.slaLog.filter(t => t.respMet === "Yes" || t.respMet === "No");
       const metSla = gradedSla.filter(t => t.respMet === "Yes");
       const slaPct = gradedSla.length ? (metSla.length / gradedSla.length) : null;
 
-      const scoredKpis = f.kpis.filter(k => k.score !== null && k.score !== undefined);
+      const scoredKpis = scoped.kpis.filter(k => k.score !== null && k.score !== undefined);
       const wtSum = scoredKpis.reduce((a, k) => a + (k.weight || 0), 0);
       const wtScore = scoredKpis.reduce((a, k) => a + (k.weightedScore || 0), 0);
       const kpiAvg = wtSum > 0 ? (wtScore / wtSum) : null;
 
       const tiles = [
-        { lbl: "TRACKED PROJECTS", val: f.projects.length, sub: `${activeCnt} ACTIVE / ${pipeCnt} PIPELINE`, col: "text-sky-400", border: "border-b-sky-500/60" },
-        { lbl: "SCHEDULE COMPLETION", val: schedPct !== null ? pctStr(schedPct) : "—", sub: `${done.length} OF ${dated.length} DATED ITEMS`, col: "text-slate-100", border: "border-b-sky-400/60" },
-        { lbl: "OVERDUE ACTIONS", val: overdueCnt, sub: overdueCnt > 0 ? "IMMEDIATE FOLLOW-UP" : "ZERO OVERDUE", col: overdueCnt > 0 ? "text-red-400" : "text-emerald-400", border: overdueCnt > 0 ? "border-b-red-500" : "border-b-emerald-500/50" },
-        { lbl: "UPCOMING (14 DAYS)", val: upcomingCnt, sub: "SCHEDULED MILESTONES", col: "text-amber-400", border: "border-b-amber-400/60" },
-        { lbl: "RESPONSE SLA MET", val: slaPct !== null ? pctStr(slaPct) : "—", sub: `${metSla.length}/${gradedSla.length} GRADED TICKETS`, col: slaPct !== null && slaPct < 0.8 ? "text-amber-300" : "text-slate-100", border: "border-b-sky-400/50" },
-        { lbl: "SUPPLIER KPI AVG", val: kpiAvg !== null ? pctStr(kpiAvg) : "PENDING", sub: `${scoredKpis.length} SCORED CRITERIA`, col: kpiAvg !== null && kpiAvg >= 0.9 ? "text-emerald-400" : "text-sky-300", border: "border-b-emerald-500/60" }
+        { lbl: "TRACKED PROJECTS", val: scoped.projects.length, sub: `${activeCnt} ACTIVE / ${pipeCnt} PIPELINE`, col: "text-sky-400", border: "border-b-sky-500/60", action: "navigateTo('viewProjects')" },
+        { lbl: "SCHEDULE COMPLETION", val: schedPct !== null ? pctStr(schedPct) : "—", sub: `${done.length} OF ${dated.length} DATED ITEMS`, col: "text-slate-100", border: "border-b-sky-400/60", action: "navigateTo('viewSchedule')" },
+        { lbl: "OVERDUE ACTIONS", val: overdueCnt, sub: overdueCnt > 0 ? "CLICK TO RESOLVE" : "ZERO OVERDUE", col: overdueCnt > 0 ? "text-red-400" : "text-emerald-400", border: overdueCnt > 0 ? "border-b-red-500" : "border-b-emerald-500/50", action: "jumpToOverdue()" },
+        { lbl: "UPCOMING (14 DAYS)", val: upcomingCnt, sub: "SCHEDULED MILESTONES", col: "text-amber-400", border: "border-b-amber-400/60", action: "jumpToUpcoming()" },
+        { lbl: "RESPONSE SLA MET", val: slaPct !== null ? pctStr(slaPct) : "—", sub: `${metSla.length}/${gradedSla.length} GRADED TICKETS`, col: slaPct !== null && slaPct < 0.8 ? "text-amber-300" : "text-slate-100", border: "border-b-sky-400/50", action: "navigateTo('viewSla')" },
+        { lbl: "SUPPLIER KPI AVG", val: kpiAvg !== null ? pctStr(kpiAvg) : "PENDING", sub: `${scoredKpis.length} SCORED CRITERIA`, col: kpiAvg !== null && kpiAvg >= 0.9 ? "text-emerald-400" : "text-sky-300", border: "border-b-emerald-500/60", action: "navigateTo('viewKpi')" }
       ];
 
       document.getElementById("kpiStrip").innerHTML = tiles.map(t => `
-        <div class="bg-panel border border-borderDim border-b-2 ${t.border} rounded-xl px-3.5 py-3">
-          <div class="font-mono text-[9px] font-bold tracking-wider uppercase text-slate-400">${t.lbl}</div>
+        <button onclick="${t.action}" class="text-left bg-panel hover:bg-card border border-borderDim hover:border-borderBright border-b-2 ${t.border} rounded-xl px-3.5 py-3 transition group">
+          <div class="font-mono text-[9px] font-bold tracking-wider uppercase text-slate-400 group-hover:text-slate-200">${t.lbl}</div>
           <div class="font-mono text-2xl font-extrabold ${t.col} tabular mt-1">${t.val}</div>
           <div class="font-mono text-[9px] text-slate-400 uppercase mt-1 truncate">${t.sub}</div>
-        </div>
+        </button>
       `).join("");
+
+      // Overview Portfolio Cards
+      document.getElementById("overviewPortfolioGrid").innerHTML = scoped.projects.map(p => renderProjectCardHtml(p, false)).join("") ||
+        `<div class="col-span-full text-center py-8 font-mono text-xs text-slate-400">No projects found in this scope.</div>`;
+
+      // Upcoming Snapshot Table
+      const snap = scoped.schedule
+        .filter(e => e.status === "Overdue" || e.status === "Scheduled")
+        .sort((a, b) => (a.targetDate || "9999").localeCompare(b.targetDate || "9999"))
+        .slice(0, 8);
+      document.getElementById("overviewUpcomingBody").innerHTML = snap.length ? snap.map(e => {
+        const b = e.status === "Overdue" ? "bg-red-500/20 text-red-300 border-red-500/50" : "bg-sky-500/15 text-sky-300 border-sky-400/50";
+        return `
+          <tr onclick="openEventDetail('${esc(e.id)}')" class="hover:bg-sky-500/5 cursor-pointer">
+            <td class="px-3 py-2 font-mono font-bold text-sky-400 whitespace-nowrap">${esc(e.projectId)}</td>
+            <td class="px-3 py-2 font-semibold text-slate-100">${esc(e.activity)}</td>
+            <td class="px-3 py-2 text-slate-300 whitespace-nowrap">${esc(e.layer)}</td>
+            <td class="px-3 py-2 font-mono text-slate-300 whitespace-nowrap">${esc(e.targetDate || "Pending")}</td>
+            <td class="px-3 py-2 whitespace-nowrap"><span class="px-2 py-0.5 rounded border font-mono text-[9px] font-bold uppercase ${b}">${esc(e.status)}</span></td>
+          </tr>`;
+      }).join("") : `<tr><td colspan="5" class="px-4 py-6 text-center font-mono text-xs text-emerald-400">All scheduled milestones completed!</td></tr>`;
+
+      renderDonut(scoped.schedule);
+      renderPriorityQueue(scoped.schedule);
+      renderLayerChart(scoped.schedule);
+      renderWarrantyWatch(scoped.projects);
     }
 
-    function renderPortfolioCards() {
-      const projects = DB.projects || [];
-      const hint = document.getElementById("portfolioHint");
-      hint.textContent = FILTERS.projectId === "ALL"
-        ? "ALL PROJECTS • CLICK CARD TO ISOLATE"
-        : `ISOLATED: ${FILTERS.projectId} • CLICK AGAIN TO SHOW ALL`;
+    function renderProjectCardHtml(p, showManageBtns) {
+      const st = calcProjectStats(p.id);
+      const stCls = p.status === "Active" ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/40"
+                  : p.status === "Pipeline" ? "bg-sky-500/15 text-sky-300 border-sky-400/50"
+                  : p.status === "Completed" ? "bg-purple-500/15 text-purple-200 border-purple-400/50"
+                  : "bg-amber-500/15 text-amber-300 border-amber-400/50";
 
-      document.getElementById("portfolioGrid").innerHTML = projects.map(p => {
-        const pSched = (DB.schedule || []).filter(e => e.projectId === p.id);
-        const dated = pSched.filter(e => e.status !== "Planned");
-        const done = dated.filter(e => e.status === "Done");
-        const overdue = pSched.filter(e => e.status === "Overdue").length;
-        const schedPct = dated.length ? (done.length / dated.length) : 0;
-
-        const pProd = (DB.production || []).filter(pr => pr.projectId === p.id);
-        const prodPct = pProd.length
-          ? pProd.reduce((a, x) => a + (x.actualPct || 0), 0) / pProd.length
-          : null;
-
-        const pKpis = (DB.kpis || []).filter(k => k.projectId === p.id && k.score !== null && k.score !== undefined);
-        const wtSum = pKpis.reduce((a, k) => a + (k.weight || 0), 0);
-        const kpiAvg = wtSum > 0 ? (pKpis.reduce((a, k) => a + (k.weightedScore || 0), 0) / wtSum) : null;
-
-        const isSel = FILTERS.projectId === p.id;
-        const stCls = p.status === "Active"
-          ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/40"
-          : p.status === "Pipeline"
-          ? "bg-sky-500/15 text-sky-300 border-sky-400/50"
-          : "bg-slate-700/40 text-slate-300 border-slate-600";
-
-        return `
-          <div onclick="toggleProject('${esc(p.id)}')"
-            class="bg-card hover:bg-cardHover border ${isSel ? "border-sky-400 ring-1 ring-sky-400/40" : "border-borderDim"} rounded-xl p-3.5 cursor-pointer transition space-y-2.5">
+      return `
+        <div onclick="${showManageBtns ? "" : `openProjectDossier('${esc(p.id)}')`}"
+          class="bg-card hover:bg-cardHover border border-borderDim hover:border-borderBright rounded-xl p-3.5 ${showManageBtns ? "" : "cursor-pointer"} transition flex flex-col justify-between space-y-3">
+          <div class="space-y-2.5">
             <div class="flex items-start justify-between gap-2">
               <div class="min-w-0">
                 <div class="font-mono text-[10px] font-bold text-sky-400">${esc(p.id)} • <span class="text-slate-400">${esc(p.type)}</span></div>
                 <div class="text-sm font-bold text-slate-100 leading-snug mt-0.5">${esc(p.name)}</div>
-                <div class="text-[11px] text-slate-400 mt-0.5">Supplier: <span class="text-slate-200 font-medium">${esc(p.supplier)}</span></div>
+                <div class="text-[11px] text-slate-400 mt-0.5">Supplier: <span class="text-slate-200 font-medium">${esc(p.supplier || "TBD")}</span>${p.lead ? ` • Lead: <span class="text-slate-300">${esc(p.lead)}</span>` : ""}</div>
               </div>
-              <span class="px-2 py-0.5 rounded border font-mono text-[9px] font-extrabold uppercase shrink-0 ${stCls}">${esc(p.status)}</span>
+              <span class="px-2 py-0.5 rounded border font-mono text-[9px] font-extrabold uppercase shrink-0 ${stCls}">${esc(p.status || "Active")}</span>
             </div>
 
-            <!-- Schedule Bar -->
-            <div>
-              <div class="flex justify-between font-mono text-[10px] mb-1">
-                <span class="text-slate-400">SCHEDULE (${done.length}/${dated.length || pSched.length})</span>
-                <span class="text-slate-200 font-bold tabular">${pctStr(schedPct)}</span>
-              </div>
-              <div class="w-full h-1.5 bg-[#06101f] rounded overflow-hidden">
-                <div class="h-full bg-sky-400" style="width:${Math.round(schedPct * 100)}%"></div>
-              </div>
-            </div>
-
-            ${prodPct !== null ? `
-            <div>
-              <div class="flex justify-between font-mono text-[10px] mb-1">
-                <span class="text-slate-400">PRODUCTION PACING</span>
-                <span class="text-amber-300 font-bold tabular">${pctStr(prodPct)}</span>
-              </div>
-              <div class="w-full h-1.5 bg-[#06101f] rounded overflow-hidden">
-                <div class="h-full bg-amber-400" style="width:${Math.round(prodPct * 100)}%"></div>
-              </div>
+            ${showManageBtns ? `
+            <div class="grid grid-cols-3 gap-1.5 bg-[#071222] border border-borderDim rounded-lg px-2.5 py-1.5 font-mono text-[10px]">
+              <div><span class="text-slate-500 block text-[8px]">UPTIME</span><b class="text-slate-200">${p.torUptime !== null ? pctStr(p.torUptime, 1) : "TBD"}</b></div>
+              <div><span class="text-slate-500 block text-[8px]">MAX RESP</span><b class="text-slate-200">${p.maxRespHrs !== null ? p.maxRespHrs + "h" : "TBD"}</b></div>
+              <div><span class="text-slate-500 block text-[8px]">MAX RES</span><b class="text-slate-200">${p.maxResHrs !== null ? p.maxResHrs + "h" : "TBD"}</b></div>
             </div>` : ""}
 
             <div>
               <div class="flex justify-between font-mono text-[10px] mb-1">
-                <span class="text-slate-400">SUPPLIER KPI SCORE</span>
-                <span class="${kpiAvg !== null ? "text-emerald-300" : "text-slate-500"} font-bold tabular">${kpiAvg !== null ? pctStr(kpiAvg) : "PENDING"}</span>
+                <span class="text-slate-400">SCHEDULE (${st.doneCnt}/${st.datedCnt || st.totalSched})</span>
+                <span class="text-slate-200 font-bold tabular">${pctStr(st.schedPct)}</span>
               </div>
-              ${kpiAvg !== null ? `
               <div class="w-full h-1.5 bg-[#06101f] rounded overflow-hidden">
-                <div class="h-full bg-emerald-400" style="width:${Math.round(kpiAvg * 100)}%"></div>
-              </div>` : ""}
+                <div class="h-full bg-sky-400" style="width:${Math.round(st.schedPct * 100)}%"></div>
+              </div>
             </div>
 
-            <div class="pt-2 border-t border-borderDim flex items-center justify-between font-mono text-[10px] text-slate-400">
-              <span>NTP: <b class="text-slate-200">${esc(p.ntpDate || "PENDING")}</b></span>
-              <span>WARRANTY: <b class="text-slate-200">${esc(p.warrantyEnd || "PENDING")}</b></span>
-              <span class="${overdue > 0 ? "text-red-400 font-bold" : "text-emerald-400"}">OVERDUE: ${overdue}</span>
+            ${st.prodPct !== null ? `
+            <div>
+              <div class="flex justify-between font-mono text-[10px] mb-1">
+                <span class="text-slate-400">PRODUCTION PACING</span>
+                <span class="text-amber-300 font-bold tabular">${pctStr(st.prodPct)}</span>
+              </div>
+              <div class="w-full h-1.5 bg-[#06101f] rounded overflow-hidden">
+                <div class="h-full bg-amber-400" style="width:${Math.round(st.prodPct * 100)}%"></div>
+              </div>
+            </div>` : ""}
+
+            <div class="flex justify-between font-mono text-[10px]">
+              <span class="text-slate-400">SUPPLIER KPI SCORE</span>
+              <span class="${st.kpiAvg !== null ? "text-emerald-300" : "text-slate-500"} font-bold tabular">${st.kpiAvg !== null ? pctStr(st.kpiAvg) : "PENDING"}</span>
             </div>
           </div>
-        `;
-      }).join("");
+
+          <div class="pt-2.5 border-t border-borderDim space-y-2">
+            <div class="flex items-center justify-between font-mono text-[10px] text-slate-400">
+              <span>NTP: <b class="text-slate-200">${esc(p.ntpDate || "PENDING")}</b></span>
+              <span>END: <b class="text-slate-200">${esc(p.warrantyEnd || p.contractEnd || "PENDING")}</b></span>
+              <span class="${st.overdue > 0 ? "text-red-400 font-bold" : "text-emerald-400"}">OVERDUE: ${st.overdue}</span>
+            </div>
+            ${showManageBtns ? `
+            <div class="flex items-center gap-2 pt-1">
+              <button onclick="openProjectDossier('${esc(p.id)}')" class="flex-1 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/50 text-sky-300 font-mono text-[10px] font-extrabold uppercase transition">
+                Open Dossier →
+              </button>
+              ${canWrite() ? `<button onclick="openProjectModal('${esc(p.id)}')" class="px-3 py-1.5 rounded-lg bg-[#081529] hover:bg-[#102544] border border-borderBright text-slate-200 font-mono text-[10px] font-bold uppercase transition">Edit</button>` : ""}
+            </div>` : ""}
+          </div>
+        </div>
+      `;
     }
 
     // =========================================================================
-    // TAB 1: MASTER CALENDAR
+    // VIEW 2: PROJECTS HUB (REGISTRY + SINGLE-PROJECT DOSSIER)
+    // =========================================================================
+    function renderProjectsHub() {
+      const regPane = document.getElementById("projectsRegistryPane");
+      const dosPane = document.getElementById("projectDossierPane");
+
+      if (DOSSIER_PROJ_ID) {
+        regPane.classList.add("hidden");
+        dosPane.classList.remove("hidden");
+        renderProjectDossier(DOSSIER_PROJ_ID);
+        return;
+      }
+
+      regPane.classList.remove("hidden");
+      dosPane.classList.add("hidden");
+
+      const q = (document.getElementById("projSearch").value || "").trim().toLowerCase();
+      const stFlt = document.getElementById("projStatusFilter").value;
+      const list = (DB.projects || []).filter(p => {
+        if (stFlt !== "ALL" && p.status !== stFlt) return false;
+        if (q) {
+          const hay = `${p.id} ${p.name} ${p.type} ${p.supplier} ${p.lead} ${p.status}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById("projRegistryCount").textContent = `${list.length} PROJECT${list.length === 1 ? "" : "S"}`;
+      document.getElementById("projectsRegistryGrid").innerHTML = list.length
+        ? list.map(p => renderProjectCardHtml(p, true)).join("")
+        : `<div class="col-span-full bg-panel border border-borderDim rounded-xl p-10 text-center font-mono text-xs text-slate-400">No projects match your filter.</div>`;
+    }
+
+    function renderProjectDossier(pid) {
+      const p = (DB.projects || []).find(x => x.id === pid);
+      if (!p) { closeProjectDossier(); return; }
+      const st = calcProjectStats(pid);
+
+      const stCls = p.status === "Active" ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/40"
+                  : p.status === "Pipeline" ? "bg-sky-500/15 text-sky-300 border-sky-400/50"
+                  : "bg-slate-700/40 text-slate-300 border-slate-600";
+
+      document.getElementById("dossierHeaderCard").innerHTML = `
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-mono text-xs font-extrabold text-sky-400">${esc(p.id)}</span>
+              <span class="px-2 py-0.5 rounded border font-mono text-[9px] font-extrabold uppercase ${stCls}">${esc(p.status)}</span>
+              <span class="px-2 py-0.5 rounded bg-card border border-borderDim font-mono text-[9px] text-slate-300 uppercase">${esc(p.type)}</span>
+            </div>
+            <h2 class="text-lg font-extrabold text-slate-100">${esc(p.name)}</h2>
+            <div class="text-xs text-slate-400">Supplier: <b class="text-slate-200">${esc(p.supplier || "TBD")}</b> &nbsp;•&nbsp; Focal Lead: <b class="text-slate-200">${esc(p.lead || "Unassigned")}</b></div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-[#071222] border border-borderDim rounded-lg px-3.5 py-2.5 font-mono text-[10px]">
+            <div><span class="text-slate-500 block text-[8px]">NTP DATE</span><b class="text-slate-100">${esc(p.ntpDate || "PENDING")}</b></div>
+            <div><span class="text-slate-500 block text-[8px]">CONTRACT END</span><b class="text-slate-100">${esc(p.contractEnd || "PENDING")}</b></div>
+            <div><span class="text-slate-500 block text-[8px]">WARRANTY END</span><b class="text-sky-300">${esc(p.warrantyEnd || "PENDING")}</b></div>
+            <div><span class="text-slate-500 block text-[8px]">TOR SLA</span><b class="text-emerald-300">${p.torUptime !== null ? pctStr(p.torUptime, 0) : "—"} / ${p.maxRespHrs !== null ? p.maxRespHrs + "h" : "—"} / ${p.maxResHrs !== null ? p.maxResHrs + "h" : "—"}</b></div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("dossierMiniKpis").innerHTML = [
+        { lbl: "SCHEDULE COMPLETION", val: pctStr(st.schedPct), sub: `${st.doneCnt}/${st.datedCnt} DATED`, col: "text-sky-300" },
+        { lbl: "OVERDUE ACTIONS", val: st.overdue, sub: st.overdue > 0 ? "NEEDS FOLLOW-UP" : "CLEAR", col: st.overdue > 0 ? "text-red-400" : "text-emerald-400" },
+        { lbl: "PRODUCTION AVG", val: st.prodPct !== null ? pctStr(st.prodPct) : "N/A", sub: "DELIVERABLE PACING", col: "text-amber-300" },
+        { lbl: "SUPPLIER KPI AVG", val: st.kpiAvg !== null ? pctStr(st.kpiAvg) : "PENDING", sub: `${st.slaCnt} SLA TICKETS`, col: "text-emerald-300" }
+      ].map(t => `
+        <div class="bg-panel border border-borderDim rounded-xl px-3.5 py-2.5">
+          <div class="font-mono text-[9px] text-slate-400 uppercase font-bold">${t.lbl}</div>
+          <div class="font-mono text-xl font-extrabold ${t.col} mt-0.5 tabular">${t.val}</div>
+          <div class="font-mono text-[9px] text-slate-500 uppercase mt-0.5">${t.sub}</div>
+        </div>
+      `).join("");
+
+      switchDossierTab(DOSSIER_TAB);
+    }
+
+    function switchDossierTab(tabId) {
+      DOSSIER_TAB = tabId;
+      document.querySelectorAll(".dtab-btn").forEach(b => {
+        if (b.dataset.dtab === tabId) {
+          b.className = "dtab-btn px-3 py-1.5 rounded-lg font-mono text-[10px] font-bold uppercase tracking-wider whitespace-nowrap transition border border-sky-400 bg-[#102544] text-sky-300";
+        } else {
+          b.className = "dtab-btn px-3 py-1.5 rounded-lg font-mono text-[10px] font-bold uppercase tracking-wider whitespace-nowrap transition border border-transparent text-slate-400 hover:text-slate-200 hover:bg-white/5";
+        }
+      });
+
+      const box = document.getElementById("dossierTabContent");
+      const pid = DOSSIER_PROJ_ID;
+      if (!pid || !DB) return;
+
+      if (tabId === "dTabSched") {
+        const rows = (DB.schedule || []).filter(e => e.projectId === pid);
+        box.innerHTML = buildScheduleTableHtml(rows);
+      } else if (tabId === "dTabProd") {
+        const rows = (DB.production || []).filter(pr => pr.projectId === pid);
+        box.innerHTML = buildProductionTableHtml(rows);
+      } else if (tabId === "dTabSla") {
+        const rows = (DB.slaLog || []).filter(t => t.projectId === pid);
+        box.innerHTML = buildSlaTableHtml(rows);
+      } else if (tabId === "dTabKpi") {
+        const rows = (DB.kpis || []).filter(k => k.projectId === pid);
+        box.innerHTML = buildKpiTableHtml(rows);
+      }
+    }
+
+    function openEditCurrentDossier() {
+      if (DOSSIER_PROJ_ID) openProjectModal(DOSSIER_PROJ_ID);
+    }
+
+    // =========================================================================
+    // VIEW 3: MASTER CALENDAR
     // =========================================================================
     function shiftCalendar(delta) {
       CAL_MONTH += delta;
       if (CAL_MONTH < 0) { CAL_MONTH = 11; CAL_YEAR--; }
       if (CAL_MONTH > 11) { CAL_MONTH = 0; CAL_YEAR++; }
-      renderCalendar(getFilteredData().schedule);
+      renderCalendar(getProjectScoped().schedule);
     }
 
     function goCalendarToday() {
-      const ref = (DB && DB.today) ? DB.today.split("-").map(Number) : [2026, 12, 14];
+      const ref = (DB && DB.today) ? DB.today.split("-").map(Number) : [2026, 12, 15];
       CAL_YEAR = ref[0];
       CAL_MONTH = ref[1] - 1;
-      renderCalendar(getFilteredData().schedule);
+      renderCalendar(getProjectScoped().schedule);
     }
 
     function renderCalendar(schedule) {
@@ -1228,13 +1935,9 @@
       });
 
       let cells = [];
-      for (let i = firstDay - 1; i >= 0; i--) {
-        cells.push({ day: prevMonthDays - i, outside: true, iso: "" });
-      }
+      for (let i = firstDay - 1; i >= 0; i--) cells.push({ day: prevMonthDays - i, outside: true, iso: "" });
       for (let d = 1; d <= daysInMonth; d++) {
-        const mm = String(CAL_MONTH + 1).padStart(2, "0");
-        const dd = String(d).padStart(2, "0");
-        cells.push({ day: d, outside: false, iso: `${CAL_YEAR}-${mm}-${dd}` });
+        cells.push({ day: d, outside: false, iso: `${CAL_YEAR}-${String(CAL_MONTH + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}` });
       }
       while (cells.length % 7 !== 0) {
         cells.push({ day: cells.length - (firstDay + daysInMonth) + 1, outside: true, iso: "" });
@@ -1243,18 +1946,16 @@
       document.getElementById("calendarGrid").innerHTML = cells.map(c => {
         const isToday = !c.outside && c.iso === todayIso;
         const evs = c.outside ? [] : (byDate[c.iso] || []);
-        const chips = evs.slice(0, 3).map(e => {
-          const cls = e.status === "Done"
-            ? "bg-emerald-500/20 border-emerald-500/50 text-emerald-200"
-            : e.status === "Overdue"
-            ? "bg-red-500/25 border-red-500/60 text-red-200"
-            : "bg-sky-500/20 border-sky-400/60 text-sky-200";
+        const chips = evs.slice(0, 4).map(e => {
+          const cls = e.status === "Done" ? "bg-emerald-500/20 border-emerald-500/50 text-emerald-200"
+                    : e.status === "Overdue" ? "bg-red-500/25 border-red-500/60 text-red-200"
+                    : "bg-sky-500/20 border-sky-400/60 text-sky-200";
           return `<button onclick="openEventDetail('${esc(e.id)}')" class="w-full text-left truncate px-1.5 py-0.5 rounded border text-[9px] font-mono font-semibold ${cls} hover:brightness-125 transition">${esc(e.projectId)} ${esc(e.activity)}</button>`;
         }).join("");
-        const more = evs.length > 3 ? `<div class="font-mono text-[8px] text-slate-400 px-1">+${evs.length - 3} more</div>` : "";
+        const more = evs.length > 4 ? `<div class="font-mono text-[8px] text-slate-400 px-1">+${evs.length - 4} more</div>` : "";
 
         return `
-          <div class="min-h-[82px] rounded-lg border p-1.5 flex flex-col gap-1 ${c.outside ? "bg-[#060e1c]/60 border-[#102038] text-slate-600" : isToday ? "bg-[#0e2444] border-sky-400" : "bg-[#081529] border-borderDim text-slate-300"}">
+          <div class="min-h-[100px] rounded-lg border p-1.5 flex flex-col gap-1 ${c.outside ? "bg-[#060e1c]/60 border-[#102038] text-slate-600" : isToday ? "bg-[#0e2444] border-sky-400" : "bg-[#081529] border-borderDim text-slate-300"}">
             <div class="flex items-center justify-between font-mono text-[10px]">
               <span class="${isToday ? "text-sky-300 font-extrabold" : ""}">${String(c.day).padStart(2, "0")}</span>
               ${isToday ? '<span class="text-[8px] px-1 rounded bg-sky-500/30 text-sky-200 font-bold">TODAY</span>' : ""}
@@ -1288,15 +1989,13 @@
     }
 
     // =========================================================================
-    // TAB 2–5: TABLES
+    // VIEW 4–7: TABLE BUILDERS & VIEW RENDERERS
     // =========================================================================
-    function renderScheduleTable(schedule) {
-      const tb = document.getElementById("scheduleTableBody");
+    function buildScheduleRowsHtml(schedule) {
       if (!schedule.length) {
-        tb.innerHTML = `<tr><td colspan="8" class="px-4 py-8 text-center font-mono text-xs text-slate-500">No schedule records match your current filters.</td></tr>`;
-        return;
+        return `<tr><td colspan="8" class="px-4 py-8 text-center font-mono text-xs text-slate-500">No schedule records match your current filters.</td></tr>`;
       }
-      tb.innerHTML = schedule.map(e => {
+      return schedule.map(e => {
         const badge = e.status === "Done" ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/40"
                     : e.status === "Overdue" ? "bg-red-500/20 text-red-300 border-red-500/50"
                     : e.status === "Scheduled" ? "bg-sky-500/15 text-sky-300 border-sky-400/50"
@@ -1305,18 +2004,9 @@
         const varCol = e.variance > 0 ? "text-amber-300" : "text-slate-400";
         return `
           <tr class="hover:bg-sky-500/5">
-            <td class="px-3 py-2.5 font-mono whitespace-nowrap">
-              <div class="text-sky-400 font-bold">${esc(e.id)}</div>
-              <div class="text-[10px] text-slate-400">${esc(e.projectId)}</div>
-            </td>
-            <td class="px-3 py-2.5 whitespace-nowrap">
-              <div class="font-semibold text-slate-200">${esc(e.layer)}</div>
-              <div class="text-[10px] text-slate-400">${esc(e.category)} • ${esc(e.frequency)}</div>
-            </td>
-            <td class="px-3 py-2.5 max-w-[320px]">
-              <div class="font-semibold text-slate-100">${esc(e.activity)}</div>
-              <div class="text-[11px] text-slate-400 truncate" title="${esc(e.deliverable)}">${esc(e.deliverable)}</div>
-            </td>
+            <td class="px-3 py-2.5 font-mono whitespace-nowrap"><div class="text-sky-400 font-bold">${esc(e.id)}</div><div class="text-[10px] text-slate-400">${esc(e.projectId)}</div></td>
+            <td class="px-3 py-2.5 whitespace-nowrap"><div class="font-semibold text-slate-200">${esc(e.layer)}</div><div class="text-[10px] text-slate-400">${esc(e.category)} • ${esc(e.frequency)}</div></td>
+            <td class="px-3 py-2.5 max-w-[340px]"><div class="font-semibold text-slate-100">${esc(e.activity)}</div><div class="text-[11px] text-slate-400 truncate" title="${esc(e.deliverable)}">${esc(e.deliverable)}</div></td>
             <td class="px-3 py-2.5 font-mono whitespace-nowrap text-slate-300">${esc(e.targetDate || "Pending")}</td>
             <td class="px-3 py-2.5 font-mono whitespace-nowrap text-slate-300">${esc(e.actualDate || "—")}</td>
             <td class="px-3 py-2.5 font-mono whitespace-nowrap ${varCol}">${varTxt}</td>
@@ -1324,18 +2014,37 @@
             <td class="px-3 py-2.5 text-right whitespace-nowrap" style="display:${canWrite() ? "" : "none"}">
               ${e.status !== "Done" ? `<button onclick="markDone('${esc(e.id)}')" class="px-2.5 py-1 rounded bg-emerald-500/15 hover:bg-emerald-500/30 border border-emerald-400/60 text-emerald-300 font-mono text-[10px] font-bold uppercase">CLOSE</button>` : `<span class="font-mono text-[10px] text-slate-600">DONE</span>`}
             </td>
-          </tr>
-        `;
+          </tr>`;
       }).join("");
     }
 
-    function renderProductionTable(production) {
-      const tb = document.getElementById("productionTableBody");
+    function buildScheduleTableHtml(rows) {
+      return `<table class="w-full text-left border-collapse text-xs">
+        <thead class="bg-[#071222] text-slate-400 font-mono text-[10px] uppercase sticky top-0 border-b border-borderBright">
+          <tr><th class="px-3 py-2.5">ID / Proj</th><th class="px-3 py-2.5">Layer &amp; Cat</th><th class="px-3 py-2.5">Activity &amp; Deliverable</th><th class="px-3 py-2.5">Target</th><th class="px-3 py-2.5">Actual</th><th class="px-3 py-2.5">Var</th><th class="px-3 py-2.5">Status</th><th class="px-3 py-2.5 text-right" style="display:${canWrite() ? "" : "none"}">Action</th></tr>
+        </thead><tbody class="divide-y divide-[#12243d]">${buildScheduleRowsHtml(rows)}</tbody></table>`;
+    }
+
+    function renderScheduleView() {
+      const q = FILTERS.search;
+      const rows = getProjectScoped().schedule.filter(e => {
+        if (FILTERS.layer !== "ALL" && e.layer !== FILTERS.layer) return false;
+        if (FILTERS.category !== "ALL" && e.category !== FILTERS.category) return false;
+        if (FILTERS.status !== "ALL" && e.status !== FILTERS.status) return false;
+        if (q) {
+          const hay = `${e.id} ${e.projectId} ${e.projectName} ${e.layer} ${e.category} ${e.activity} ${e.deliverable} ${e.participants} ${e.status}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+      document.getElementById("scheduleTableBody").innerHTML = buildScheduleRowsHtml(rows);
+    }
+
+    function buildProductionRowsHtml(production) {
       if (!production.length) {
-        tb.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center font-mono text-xs text-slate-500">No production items match your current filters.</td></tr>`;
-        return;
+        return `<tr><td colspan="7" class="px-4 py-8 text-center font-mono text-xs text-slate-500">No production deliverables logged yet.</td></tr>`;
       }
-      tb.innerHTML = production.map(pr => {
+      return production.map(pr => {
         const pct = Math.min(100, Math.round((pr.actualPct || 0) * 100));
         const pBadge = pr.pacingStatus === "Completed" ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/50"
                      : pr.pacingStatus === "On Track" ? "bg-sky-500/15 text-sky-300 border-sky-400/50"
@@ -1344,73 +2053,104 @@
                      : "bg-slate-700/40 text-slate-300 border-slate-600";
         return `
           <tr class="hover:bg-sky-500/5">
-            <td class="px-3 py-2.5 font-mono whitespace-nowrap">
-              <div class="text-sky-400 font-bold">${esc(pr.id)}</div>
-              <div class="text-[10px] text-slate-400">${esc(pr.projectId)}</div>
-            </td>
-            <td class="px-3 py-2.5 max-w-[320px] font-semibold text-slate-100">${esc(pr.deliverable)}</td>
+            <td class="px-3 py-2.5 font-mono whitespace-nowrap"><div class="text-sky-400 font-bold">${esc(pr.id)}</div><div class="text-[10px] text-slate-400">${esc(pr.projectId)}</div></td>
+            <td class="px-3 py-2.5 max-w-[340px] font-semibold text-slate-100">${esc(pr.deliverable)}</td>
             <td class="px-3 py-2.5 font-mono text-[11px] text-slate-400 whitespace-nowrap">${pr.startDate ? `${esc(pr.startDate)} → ${esc(pr.dueDate)}` : "Pending NTP"}</td>
-            <td class="px-3 py-2.5 min-w-[150px]">
+            <td class="px-3 py-2.5 min-w-[160px]">
               <div class="flex justify-between font-mono text-[10px] mb-1">
                 <span class="text-slate-200 font-bold">${pr.actualQty} / ${pr.targetQty} ${esc(pr.unit)}</span>
                 <span class="text-sky-300 font-bold">${pct}%</span>
               </div>
-              <div class="w-full h-1.5 bg-[#06101f] rounded overflow-hidden">
-                <div class="h-full ${pct >= 100 ? "bg-emerald-400" : "bg-sky-400"}" style="width:${pct}%"></div>
-              </div>
+              <div class="w-full h-1.5 bg-[#06101f] rounded overflow-hidden"><div class="h-full ${pct >= 100 ? "bg-emerald-400" : "bg-sky-400"}" style="width:${pct}%"></div></div>
             </td>
             <td class="px-3 py-2.5 font-mono text-slate-300 whitespace-nowrap">${pr.expectedPct !== null ? pctStr(pr.expectedPct, 0) : "—"}</td>
             <td class="px-3 py-2.5 whitespace-nowrap"><span class="px-2 py-0.5 rounded border font-mono text-[10px] font-bold uppercase ${pBadge}">${esc(pr.pacingStatus)}</span></td>
             <td class="px-3 py-2.5 text-right whitespace-nowrap" style="display:${canWrite() ? "" : "none"}">
               <button onclick="openQtyModal('${esc(pr.id)}')" class="px-2.5 py-1 rounded bg-sky-500/15 hover:bg-sky-500/30 border border-sky-400/60 text-sky-300 font-mono text-[10px] font-bold uppercase">UPDATE QTY</button>
             </td>
-          </tr>
-        `;
+          </tr>`;
       }).join("");
     }
 
-    function renderSlaTable(slaLog) {
-      const tb = document.getElementById("slaTableBody");
-      if (!slaLog.length) {
-        tb.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center font-mono text-xs text-slate-500">No SLA tickets match your current filters.</td></tr>`;
-        return;
-      }
-      const badgeOf = (v) => v === "Yes"
-        ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/40"
-        : v === "No"
-        ? "bg-red-500/20 text-red-300 border-red-500/50"
-        : "bg-slate-700/40 text-slate-400 border-slate-600";
+    function buildProductionTableHtml(rows) {
+      return `<table class="w-full text-left border-collapse text-xs">
+        <thead class="bg-[#071222] text-slate-400 font-mono text-[10px] uppercase sticky top-0 border-b border-borderBright">
+          <tr><th class="px-3 py-2.5">ID / Proj</th><th class="px-3 py-2.5">Deliverable</th><th class="px-3 py-2.5">Window</th><th class="px-3 py-2.5">Progress</th><th class="px-3 py-2.5">Expected</th><th class="px-3 py-2.5">Pacing</th><th class="px-3 py-2.5 text-right" style="display:${canWrite() ? "" : "none"}">Action</th></tr>
+        </thead><tbody class="divide-y divide-[#12243d]">${buildProductionRowsHtml(rows)}</tbody></table>`;
+    }
 
-      tb.innerHTML = slaLog.map(t => `
+    function renderProductionView() {
+      const q = (document.getElementById("prodSearch").value || "").trim().toLowerCase();
+      const st = document.getElementById("prodStatusFilter").value;
+      const rows = getProjectScoped().production.filter(pr => {
+        if (st !== "ALL" && pr.pacingStatus !== st) return false;
+        if (q && !`${pr.id} ${pr.projectId} ${pr.projectName} ${pr.deliverable} ${pr.pacingStatus}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      document.getElementById("productionTableBody").innerHTML = buildProductionRowsHtml(rows);
+    }
+
+    function buildSlaRowsHtml(slaLog) {
+      if (!slaLog.length) {
+        return `<tr><td colspan="8" class="px-4 py-8 text-center font-mono text-xs text-slate-500">No SLA tickets logged in this scope.</td></tr>`;
+      }
+      const badgeOf = (v) => v === "Yes" ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/40"
+                           : v === "No" ? "bg-red-500/20 text-red-300 border-red-500/50"
+                           : "bg-slate-700/40 text-slate-400 border-slate-600";
+      return slaLog.map(t => `
         <tr class="hover:bg-sky-500/5">
-          <td class="px-3 py-2.5 font-mono whitespace-nowrap">
-            <div class="text-sky-400 font-bold">${esc(t.id)}</div>
-            <div class="text-[10px] text-slate-400">${esc(t.projectId)}</div>
-          </td>
-          <td class="px-3 py-2.5 max-w-[280px]">
+          <td class="px-3 py-2.5 font-mono whitespace-nowrap"><div class="text-sky-400 font-bold">${esc(t.id)}</div><div class="text-[10px] text-slate-400">${esc(t.projectId)}</div></td>
+          <td class="px-3 py-2.5 max-w-[300px]">
             <div class="font-semibold text-slate-100">${esc(t.asset)}</div>
             <div class="text-[11px] text-slate-300">${esc(t.issue)}</div>
             ${t.remarks ? `<div class="text-[10px] text-slate-400 mt-0.5">${esc(t.remarks)}</div>` : ""}
           </td>
           <td class="px-3 py-2.5 font-mono text-[10px] text-slate-300 whitespace-nowrap">
             <div>RPT: ${esc(t.reportedDT || "—")}</div>
-            <div class="text-slate-400">RES: ${esc(t.resolvedDT || "OPEN")}</div>
+            <div class="${t.resolvedDT ? "text-slate-400" : "text-amber-300 font-bold"}">RES: ${esc(t.resolvedDT || "OPEN")}</div>
           </td>
           <td class="px-3 py-2.5 font-mono font-bold text-slate-100 tabular">${t.respHrs !== null ? t.respHrs.toFixed(2) : "—"}</td>
           <td class="px-3 py-2.5 font-mono font-bold text-slate-100 tabular">${t.downHrs !== null ? t.downHrs.toFixed(2) : "—"}</td>
           <td class="px-3 py-2.5 whitespace-nowrap"><span class="px-2 py-0.5 rounded border font-mono text-[10px] font-bold uppercase ${badgeOf(t.respMet)}">${esc(t.respMet || "—")}</span></td>
           <td class="px-3 py-2.5 whitespace-nowrap"><span class="px-2 py-0.5 rounded border font-mono text-[10px] font-bold uppercase ${badgeOf(t.resMet)}">${esc(t.resMet || "—")}</span></td>
-        </tr>
-      `).join("");
+          <td class="px-3 py-2.5 text-right whitespace-nowrap" style="display:${canWrite() ? "" : "none"}">
+            <button onclick="openResolveSlaModal('${esc(t.id)}')" class="px-2.5 py-1 rounded ${t.resolvedDT ? "bg-card hover:bg-cardHover border-borderBright text-slate-300" : "bg-amber-500/20 hover:bg-amber-500/30 border-amber-400/60 text-amber-300"} border font-mono text-[10px] font-bold uppercase">${t.resolvedDT ? "EDIT" : "RESOLVE"}</button>
+          </td>
+        </tr>`).join("");
     }
 
-    function renderKpiTable(kpis) {
-      const tb = document.getElementById("kpiTableBody");
+    function buildSlaTableHtml(rows) {
+      return `<table class="w-full text-left border-collapse text-xs">
+        <thead class="bg-[#071222] text-slate-400 font-mono text-[10px] uppercase sticky top-0 border-b border-borderBright">
+          <tr><th class="px-3 py-2.5">Ticket / Proj</th><th class="px-3 py-2.5">Asset &amp; Issue</th><th class="px-3 py-2.5">Reported → Resolved</th><th class="px-3 py-2.5">Resp (h)</th><th class="px-3 py-2.5">Down (h)</th><th class="px-3 py-2.5">Resp SLA</th><th class="px-3 py-2.5">Res SLA</th><th class="px-3 py-2.5 text-right" style="display:${canWrite() ? "" : "none"}">Action</th></tr>
+        </thead><tbody class="divide-y divide-[#12243d]">${buildSlaRowsHtml(rows)}</tbody></table>`;
+    }
+
+    function renderSlaView() {
+      const all = getProjectScoped().slaLog;
+      const openCnt = all.filter(t => !t.resolvedDT).length;
+      const gResp = all.filter(t => t.respMet === "Yes" || t.respMet === "No");
+      const mResp = gResp.filter(t => t.respMet === "Yes").length;
+      const gRes = all.filter(t => t.resMet === "Yes" || t.resMet === "No");
+      const mRes = gRes.filter(t => t.resMet === "Yes").length;
+
+      document.getElementById("slaSummaryStrip").innerHTML = [
+        { lbl: "TOTAL TICKETS", val: all.length, col: "text-sky-400" },
+        { lbl: "OPEN TICKETS", val: openCnt, col: openCnt > 0 ? "text-amber-400" : "text-emerald-400" },
+        { lbl: "RESPONSE SLA MET", val: gResp.length ? pctStr(mResp / gResp.length) : "—", col: "text-slate-100" },
+        { lbl: "RESOLUTION SLA MET", val: gRes.length ? pctStr(mRes / gRes.length) : "—", col: "text-emerald-400" }
+      ].map(t => `<div class="bg-panel border border-borderDim rounded-xl px-3.5 py-2.5"><div class="font-mono text-[9px] text-slate-400 uppercase font-bold">${t.lbl}</div><div class="font-mono text-2xl font-extrabold ${t.col} tabular mt-0.5">${t.val}</div></div>`).join("");
+
+      const q = (document.getElementById("slaSearch").value || "").trim().toLowerCase();
+      const rows = all.filter(t => !q || `${t.id} ${t.projectId} ${t.asset} ${t.issue} ${t.remarks} ${t.respMet} ${t.resMet}`.toLowerCase().includes(q));
+      document.getElementById("slaTableBody").innerHTML = buildSlaRowsHtml(rows);
+    }
+
+    function buildKpiRowsHtml(kpis) {
       if (!kpis.length) {
-        tb.innerHTML = `<tr><td colspan="8" class="px-4 py-8 text-center font-mono text-xs text-slate-500">No KPI evaluations match your current filters.</td></tr>`;
-        return;
+        return `<tr><td colspan="9" class="px-4 py-8 text-center font-mono text-xs text-slate-500">No KPI evaluations logged in this scope.</td></tr>`;
       }
-      tb.innerHTML = kpis.map(k => {
+      return kpis.map(k => {
         const bCls = k.band === "Excellent" ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/40"
                    : k.band === "Satisfactory" ? "bg-sky-500/15 text-sky-300 border-sky-400/50"
                    : k.band === "Needs Improvement" ? "bg-amber-500/20 text-amber-300 border-amber-400/50"
@@ -1421,7 +2161,7 @@
             <td class="px-3 py-2.5 font-mono font-bold text-sky-400 whitespace-nowrap">${esc(k.projectId)}</td>
             <td class="px-3 py-2.5 font-mono text-slate-300 whitespace-nowrap">${esc(k.period)}</td>
             <td class="px-3 py-2.5 font-medium text-slate-200 whitespace-nowrap">${esc(k.category)}</td>
-            <td class="px-3 py-2.5 max-w-[300px]">
+            <td class="px-3 py-2.5 max-w-[310px]">
               <div class="font-semibold text-slate-100">${esc(k.criterion)}</div>
               <div class="text-[11px] text-slate-400">Target: ${esc(k.targetStd || "—")}</div>
             </td>
@@ -1429,13 +2169,39 @@
             <td class="px-3 py-2.5 font-mono text-right font-bold text-slate-100 tabular">${k.score !== null ? pctStr(k.score) : "—"}</td>
             <td class="px-3 py-2.5 font-mono text-right font-bold text-sky-300 tabular">${k.weightedScore !== null ? pctStr(k.weightedScore) : "—"}</td>
             <td class="px-3 py-2.5 whitespace-nowrap"><span class="px-2 py-0.5 rounded border font-mono text-[10px] font-bold uppercase ${bCls}">${esc(k.band || "PENDING")}</span></td>
-          </tr>
-        `;
+            <td class="px-3 py-2.5 text-right whitespace-nowrap" style="display:${canWrite() ? "" : "none"}">
+              <button onclick="openEditKpiModal('${esc(k.id)}')" class="px-2.5 py-1 rounded bg-emerald-500/15 hover:bg-emerald-500/30 border border-emerald-400/60 text-emerald-300 font-mono text-[10px] font-bold uppercase">SCORE</button>
+            </td>
+          </tr>`;
       }).join("");
     }
 
+    function buildKpiTableHtml(rows) {
+      return `<table class="w-full text-left border-collapse text-xs">
+        <thead class="bg-[#071222] text-slate-400 font-mono text-[10px] uppercase sticky top-0 border-b border-borderBright">
+          <tr><th class="px-3 py-2.5">Proj</th><th class="px-3 py-2.5">Period</th><th class="px-3 py-2.5">Category</th><th class="px-3 py-2.5">Criterion &amp; Standard</th><th class="px-3 py-2.5 text-right">Weight</th><th class="px-3 py-2.5 text-right">Score</th><th class="px-3 py-2.5 text-right">Weighted</th><th class="px-3 py-2.5">Rating</th><th class="px-3 py-2.5 text-right" style="display:${canWrite() ? "" : "none"}">Action</th></tr>
+        </thead><tbody class="divide-y divide-[#12243d]">${buildKpiRowsHtml(rows)}</tbody></table>`;
+    }
+
+    function renderKpiView() {
+      const scoped = getProjectScoped();
+      document.getElementById("kpiProjectSummary").innerHTML = scoped.projects.map(p => {
+        const st = calcProjectStats(p.id);
+        return `
+          <div onclick="openProjectDossier('${esc(p.id)}')" class="bg-panel hover:bg-card border border-borderDim rounded-xl px-3.5 py-2.5 cursor-pointer transition">
+            <div class="font-mono text-[10px] font-bold text-sky-400">${esc(p.id)} • ${esc(p.supplier || "TBD")}</div>
+            <div class="text-xs font-semibold text-slate-200 truncate mt-0.5">${esc(p.name)}</div>
+            <div class="font-mono text-xl font-extrabold ${st.kpiAvg !== null ? "text-emerald-400" : "text-slate-500"} mt-1 tabular">${st.kpiAvg !== null ? pctStr(st.kpiAvg) : "PENDING"}</div>
+          </div>`;
+      }).join("");
+
+      const q = (document.getElementById("kpiSearch").value || "").trim().toLowerCase();
+      const rows = scoped.kpis.filter(k => !q || `${k.id} ${k.projectId} ${k.period} ${k.category} ${k.criterion} ${k.targetStd} ${k.band} ${k.notes}`.toLowerCase().includes(q));
+      document.getElementById("kpiTableBody").innerHTML = buildKpiRowsHtml(rows);
+    }
+
     // =========================================================================
-    // RIGHT SIDEBAR WIDGETS
+    // OVERVIEW SIDEBAR WIDGETS
     // =========================================================================
     function renderDonut(schedule) {
       const done = schedule.filter(e => e.status === "Done").length;
@@ -1447,14 +2213,12 @@
       const datedPct = dated > 0 ? Math.round((done / dated) * 100) : 0;
 
       document.getElementById("donutTotalLbl").textContent = `${total} TOTAL`;
-
       const segs = [
         { label: "Completed", val: done, color: "#10b981" },
         { label: "Scheduled", val: sched, color: "#38bdf8" },
         { label: "Overdue", val: over, color: "#ef4444" },
         { label: "Planned", val: plan, color: "#475569" }
       ];
-
       const r = 42, circ = 2 * Math.PI * r;
       let offset = 0;
       const arcs = total > 0 ? segs.map(s => {
@@ -1472,16 +2236,8 @@
           <text x="54" y="65" text-anchor="middle" fill="#8ba3c2" font-family="Inter, sans-serif" font-size="8" font-weight="700">DATED DONE</text>
         </svg>
         <div class="flex-1 space-y-2 text-xs">
-          ${segs.map(s => `
-            <div class="flex items-center justify-between">
-              <span class="flex items-center gap-2 text-slate-300">
-                <span class="w-2.5 h-2.5 rounded-sm" style="background:${s.color}"></span>${s.label}
-              </span>
-              <span class="font-mono font-bold text-slate-100 tabular">${s.val}</span>
-            </div>
-          `).join("")}
-        </div>
-      `;
+          ${segs.map(s => `<div class="flex items-center justify-between"><span class="flex items-center gap-2 text-slate-300"><span class="w-2.5 h-2.5 rounded-sm" style="background:${s.color}"></span>${s.label}</span><span class="font-mono font-bold text-slate-100 tabular">${s.val}</span></div>`).join("")}
+        </div>`;
     }
 
     function renderPriorityQueue(schedule) {
@@ -1490,20 +2246,17 @@
         .sort((a, b) => (a.targetDate || "").localeCompare(b.targetDate || ""));
 
       document.getElementById("queueCountLbl").textContent = `${items.length} PRIORITY`;
-
       const box = document.getElementById("priorityQueue");
       if (!items.length) {
         box.innerHTML = `<div class="text-center py-6 font-mono text-xs text-emerald-400">Zero overdue or 14-day urgent actions.</div>`;
         return;
       }
-
       box.innerHTML = items.map(e => {
         const isOver = e.status === "Overdue";
         const lateDays = e.daysUntil !== null ? Math.abs(e.daysUntil) : 0;
         const tagText = isOver ? `${lateDays}D LATE` : (e.daysUntil === 0 ? "TODAY" : `IN ${e.daysUntil}D`);
         const tagCls = isOver ? "bg-red-500/20 text-red-300 border-red-500/50" : "bg-amber-500/20 text-amber-300 border-amber-400/50";
         const borderCls = isOver ? "border-l-red-500" : "border-l-amber-400";
-
         return `
           <div class="bg-card border border-borderDim border-l-[3px] ${borderCls} rounded-lg p-2.5">
             <div class="flex items-center justify-between gap-2">
@@ -1515,8 +2268,7 @@
               <span class="font-mono text-[10px] text-slate-400">DUE ${esc(e.targetDate)}</span>
               ${canWrite() ? `<button onclick="markDone('${esc(e.id)}')" class="px-2 py-0.5 rounded bg-emerald-500/15 hover:bg-emerald-500/30 border border-emerald-400/60 text-emerald-300 font-mono text-[9px] font-bold uppercase">CLOSE</button>` : ""}
             </div>
-          </div>
-        `;
+          </div>`;
       }).join("");
     }
 
@@ -1530,12 +2282,11 @@
         const sch  = sub.filter(e => e.status === "Scheduled").length;
         const pln  = sub.filter(e => e.status === "Planned").length;
         const p = (n) => tot ? ((n / tot) * 100).toFixed(1) : 0;
-
         return `
           <div>
             <div class="flex items-center justify-between font-mono text-[10px] mb-1">
               <span class="text-slate-200 font-semibold">${l}</span>
-              <span class="text-slate-400">${tot} items (<span class="text-emerald-400">${done}D</span> / <span class="text-red-400">${over}O</span> / <span class="text-sky-400">${sch}S</span>)</span>
+              <span class="text-slate-400">${tot} (<span class="text-emerald-400">${done}D</span> / <span class="text-red-400">${over}O</span> / <span class="text-sky-400">${sch}S</span>)</span>
             </div>
             <div class="w-full h-2 bg-[#06101f] rounded overflow-hidden flex">
               <div class="bg-emerald-500 h-full" style="width:${p(done)}%"></div>
@@ -1543,8 +2294,7 @@
               <div class="bg-sky-400 h-full" style="width:${p(sch)}%"></div>
               <div class="bg-slate-600 h-full" style="width:${p(pln)}%"></div>
             </div>
-          </div>
-        `;
+          </div>`;
       }).join("");
     }
 
@@ -1552,15 +2302,13 @@
       document.getElementById("warrantyWatch").innerHTML = projects.map(p => {
         let badge = `<span class="px-1.5 py-0.5 rounded font-mono text-[9px] font-bold bg-slate-700/50 text-slate-300 border border-slate-600">PENDING NTP</span>`;
         if (p.warrantyDaysLeft !== null && p.warrantyDaysLeft !== undefined) {
-          const cls = p.warrantyDaysLeft <= 30
-            ? "bg-red-500/20 text-red-300 border-red-500/50"
-            : p.warrantyDaysLeft <= 90
-            ? "bg-amber-500/20 text-amber-300 border-amber-400/50"
-            : "bg-emerald-500/15 text-emerald-300 border-emerald-500/40";
+          const cls = p.warrantyDaysLeft <= 30 ? "bg-red-500/20 text-red-300 border-red-500/50"
+                    : p.warrantyDaysLeft <= 90 ? "bg-amber-500/20 text-amber-300 border-amber-400/50"
+                    : "bg-emerald-500/15 text-emerald-300 border-emerald-500/40";
           badge = `<span class="px-1.5 py-0.5 rounded font-mono text-[9px] font-bold border ${cls}">${p.warrantyDaysLeft}D LEFT</span>`;
         }
         return `
-          <div onclick="toggleProject('${esc(p.id)}')" class="bg-card hover:bg-cardHover border border-borderDim border-l-[3px] border-l-sky-400 rounded-lg p-2.5 cursor-pointer transition">
+          <div onclick="openProjectDossier('${esc(p.id)}')" class="bg-card hover:bg-cardHover border border-borderDim border-l-[3px] border-l-sky-400 rounded-lg p-2.5 cursor-pointer transition">
             <div class="flex items-center justify-between gap-2 mb-1">
               <span class="font-mono text-[10px] font-bold text-sky-400">${esc(p.id)}</span>
               ${badge}
@@ -1570,29 +2318,13 @@
               <span>NTP: ${esc(p.ntpDate || "TBD")}</span>
               <span>END: ${esc(p.warrantyEnd || "TBD")}</span>
             </div>
-          </div>
-        `;
+          </div>`;
       }).join("");
     }
 
     // =========================================================================
-    // TAB SWITCHING & MODALS
+    // MODALS & FORM PRE-FILL HELPERS
     // =========================================================================
-    function switchTab(tabId) {
-      ACTIVE_TAB = tabId;
-      document.querySelectorAll(".mod-tab-panel").forEach(p => {
-        if (p.id === tabId) p.classList.remove("hidden");
-        else p.classList.add("hidden");
-      });
-      document.querySelectorAll(".mod-tab-btn").forEach(b => {
-        if (b.dataset.tab === tabId) {
-          b.className = "mod-tab-btn px-3 py-1.5 rounded-lg font-mono text-[10px] font-bold uppercase tracking-wider whitespace-nowrap transition border border-sky-400 bg-[#102544] text-sky-300 shadow-[0_0_12px_rgba(56,189,248,0.18)]";
-        } else {
-          b.className = "mod-tab-btn px-3 py-1.5 rounded-lg font-mono text-[10px] font-bold uppercase tracking-wider whitespace-nowrap transition border border-transparent text-slate-400 hover:text-slate-200 hover:bg-white/5";
-        }
-      });
-    }
-
     function openModal(id) {
       const el = document.getElementById(id);
       if (el) { el.classList.remove("hidden"); el.classList.add("flex"); }
@@ -1601,6 +2333,42 @@
     function closeModal(id) {
       const el = document.getElementById(id);
       if (el) { el.classList.add("hidden"); el.classList.remove("flex"); }
+    }
+
+    function openScopedModal(modalId) {
+      const preselectPid = DOSSIER_PROJ_ID || (FILTERS.projectId !== "ALL" ? FILTERS.projectId : null);
+      const map = { modalEvent: "evProj", modalProduction: "prProj", modalSla: "slaProj", modalKpi: "kpiProj" };
+      const selId = map[modalId];
+      if (selId && preselectPid) {
+        const sel = document.getElementById(selId);
+        if (sel) sel.value = preselectPid;
+      }
+      openModal(modalId);
+    }
+
+    function openProjectModal(projectId) {
+      if (!canWrite()) return;
+      const isEdit = Boolean(projectId);
+      const p = isEdit ? (DB.projects || []).find(x => x.id === projectId) : null;
+
+      document.getElementById("projModalTitle").textContent = isEdit ? `Edit Project Specs (${p.id})` : "+ Add New Project";
+      document.getElementById("btnProjSubmit").textContent = isEdit ? "Update Project" : "Create Project";
+      document.getElementById("pEditId").value = isEdit ? p.id : "";
+      document.getElementById("pName").value = p ? p.name : "";
+      document.getElementById("pStatus").value = p ? (p.status || "Active") : "Pipeline";
+      document.getElementById("pType").value = p ? (p.type || "Service/SLA") : "Service/SLA";
+      document.getElementById("pSupplier").value = p ? (p.supplier || "") : "";
+      document.getElementById("pLead").value = p ? (p.lead || "") : "";
+      document.getElementById("pNtp").value = p ? (p.ntpDate || "") : "";
+      document.getElementById("pRelease").value = p ? (p.releaseDate || "") : "";
+      document.getElementById("pContractEnd").value = p ? (p.contractEnd || "") : "";
+      document.getElementById("pWarrantyEnd").value = p ? (p.warrantyEnd || "") : "";
+      document.getElementById("pUptime").value = (p && p.torUptime !== null) ? (p.torUptime <= 1 ? (p.torUptime * 100) : p.torUptime) : "";
+      document.getElementById("pMaxResp").value = (p && p.maxRespHrs !== null) ? p.maxRespHrs : "";
+      document.getElementById("pMaxRes").value = (p && p.maxResHrs !== null) ? p.maxResHrs : "";
+
+      closeMobileSidebar();
+      openModal("modalProject");
     }
 
     function openQtyModal(itemId) {
@@ -1613,9 +2381,63 @@
       openModal("modalQty");
     }
 
+    function openResolveSlaModal(ticketId) {
+      const t = (DB.slaLog || []).find(x => x.id === ticketId);
+      if (!t) return;
+      document.getElementById("resSlaId").value = t.id;
+      document.getElementById("resSlaSummary").textContent = `${t.id} (${t.projectId}) — ${t.asset}: ${t.issue}`;
+      document.getElementById("resSlaAck").value = toDatetimeLocalValue(t.ackDT);
+      document.getElementById("resSlaResolved").value = toDatetimeLocalValue(t.resolvedDT);
+      document.getElementById("resSlaRemarks").value = t.remarks || "";
+      openModal("modalResolveSla");
+    }
+
+    function openEditKpiModal(kpiId) {
+      const k = (DB.kpis || []).find(x => x.id === kpiId);
+      if (!k) return;
+      document.getElementById("editKpiId").value = k.id;
+      document.getElementById("editKpiDesc").textContent = `${k.projectId} (${k.period}) • ${k.criterion}`;
+      document.getElementById("editKpiScore").value = k.score !== null ? (k.score <= 1 ? (k.score * 100).toFixed(1) : k.score) : "";
+      document.getElementById("editKpiNotes").value = k.notes || "";
+      openModal("modalEditKpi");
+    }
+
     // =========================================================================
-    // WRITE ACTIONS (SERVER-VERIFIED FOR ADMIN & EDITOR)
+    // WRITE ACTIONS (ALL VERIFIED SERVER-SIDE FOR ADMIN & EDITOR)
     // =========================================================================
+    async function submitProject(e) {
+      e.preventDefault();
+      if (!canWrite()) return;
+      const editId = document.getElementById("pEditId").value;
+      const payload = {
+        id: editId || undefined,
+        name: document.getElementById("pName").value.trim(),
+        status: document.getElementById("pStatus").value,
+        type: document.getElementById("pType").value,
+        supplier: document.getElementById("pSupplier").value.trim(),
+        lead: document.getElementById("pLead").value.trim(),
+        ntpDate: document.getElementById("pNtp").value,
+        releaseDate: document.getElementById("pRelease").value,
+        contractEnd: document.getElementById("pContractEnd").value,
+        warrantyEnd: document.getElementById("pWarrantyEnd").value,
+        torUptime: document.getElementById("pUptime").value,
+        maxRespHrs: document.getElementById("pMaxResp").value,
+        maxResHrs: document.getElementById("pMaxRes").value
+      };
+      closeModal("modalProject");
+      setSyncState("syncing");
+      try {
+        const action = editId ? "updateProject" : "addProject";
+        const data = await callApi(action, { payload });
+        applyServerPayload(data);
+        showToast(editId ? `${editId} updated in Google Sheets.` : `Created ${data.createdId || "new project"} and synced!`, "success");
+        if (!editId && data.createdId) openProjectDossier(data.createdId);
+      } catch (err) {
+        setSyncState("error");
+        showToast(err.message || "Failed to save project.", "error");
+      }
+    }
+
     async function markDone(eventId) {
       if (!canWrite()) return;
       if (!confirm(`Mark ${eventId} as Done as of today (${DB.today})?`)) return;
@@ -1623,7 +2445,7 @@
       try {
         const data = await callApi("markScheduleDone", { id: eventId, actualDate: DB.today });
         applyServerPayload(data);
-        showToast(`${eventId} marked Done and synced to Google Sheets.`, "success");
+        showToast(`${eventId} marked Done and synced.`, "success");
       } catch (err) {
         setSyncState("error");
         showToast(err.message || "Update failed.", "error");
@@ -1656,6 +2478,48 @@
       }
     }
 
+    async function submitProduction(e) {
+      e.preventDefault();
+      if (!canWrite()) return;
+      const payload = {
+        projectId: document.getElementById("prProj").value,
+        deliverable: document.getElementById("prDeliverable").value.trim(),
+        unit: document.getElementById("prUnit").value.trim(),
+        startDate: document.getElementById("prStart").value,
+        dueDate: document.getElementById("prDue").value,
+        targetQty: Number(document.getElementById("prTargetQty").value),
+        actualQty: Number(document.getElementById("prActualQty").value || 0)
+      };
+      closeModal("modalProduction");
+      setSyncState("syncing");
+      try {
+        const data = await callApi("addProductionItem", { payload });
+        applyServerPayload(data);
+        e.target.reset();
+        showToast("Production deliverable added to Google Sheets.", "success");
+      } catch (err) {
+        setSyncState("error");
+        showToast(err.message || "Failed to add deliverable.", "error");
+      }
+    }
+
+    async function submitQty(e) {
+      e.preventDefault();
+      if (!canWrite()) return;
+      const id = document.getElementById("qtyItemId").value;
+      const actualQty = Number(document.getElementById("qtyActual").value);
+      closeModal("modalQty");
+      setSyncState("syncing");
+      try {
+        const data = await callApi("updateProductionQty", { id, actualQty });
+        applyServerPayload(data);
+        showToast(`${id} quantity updated to ${actualQty}.`, "success");
+      } catch (err) {
+        setSyncState("error");
+        showToast(err.message || "Failed to update quantity.", "error");
+      }
+    }
+
     async function submitSla(e) {
       e.preventDefault();
       if (!canWrite()) return;
@@ -1678,6 +2542,27 @@
       } catch (err) {
         setSyncState("error");
         showToast(err.message || "Failed to log SLA ticket.", "error");
+      }
+    }
+
+    async function submitResolveSla(e) {
+      e.preventDefault();
+      if (!canWrite()) return;
+      const payload = {
+        id: document.getElementById("resSlaId").value,
+        ackDT: document.getElementById("resSlaAck").value,
+        resolvedDT: document.getElementById("resSlaResolved").value,
+        remarks: document.getElementById("resSlaRemarks").value.trim()
+      };
+      closeModal("modalResolveSla");
+      setSyncState("syncing");
+      try {
+        const data = await callApi("resolveSlaTicket", { payload });
+        applyServerPayload(data);
+        showToast(`${payload.id} updated and synced.`, "success");
+      } catch (err) {
+        setSyncState("error");
+        showToast(err.message || "Failed to update SLA ticket.", "error");
       }
     }
 
@@ -1708,20 +2593,24 @@
       }
     }
 
-    async function submitQty(e) {
+    async function submitEditKpi(e) {
       e.preventDefault();
       if (!canWrite()) return;
-      const id = document.getElementById("qtyItemId").value;
-      const actualQty = Number(document.getElementById("qtyActual").value);
-      closeModal("modalQty");
+      const rawScore = document.getElementById("editKpiScore").value;
+      const payload = {
+        id: document.getElementById("editKpiId").value,
+        score: rawScore === "" ? "" : Number(rawScore),
+        notes: document.getElementById("editKpiNotes").value.trim()
+      };
+      closeModal("modalEditKpi");
       setSyncState("syncing");
       try {
-        const data = await callApi("updateProductionQty", { id, actualQty });
+        const data = await callApi("updateKpiScore", { payload });
         applyServerPayload(data);
-        showToast(`${id} quantity updated to ${actualQty}.`, "success");
+        showToast(`${payload.id} score saved to Google Sheets.`, "success");
       } catch (err) {
         setSyncState("error");
-        showToast(err.message || "Failed to update quantity.", "error");
+        showToast(err.message || "Failed to save KPI score.", "error");
       }
     }
 
@@ -1730,7 +2619,7 @@
     // =========================================================================
     window.addEventListener("DOMContentLoaded", async () => {
       startClock();
-      switchTab("tabCalendar");
+      navigateTo("viewOverview");
 
       const saved = sessionStorage.getItem(SESSION_KEY);
       if (saved) {
