@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<DOCTYPE! html>
 <html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
@@ -71,6 +71,28 @@
     #appSidebar.collapsed .sb-brand-text { display: none; }
     #appSidebar.collapsed .sb-brand-wrap { justify-content: center; }
     #appSidebar.collapsed .sb-action-btn { justify-content: center; padding-left: 0; padding-right: 0; }
+    /* Moving PM Intelligence Marquee Ticker */
+    .ticker-viewport {
+      overflow: hidden;
+      flex: 1;
+      min-width: 0;
+      mask-image: linear-gradient(to right, transparent 0%, #000 20px, #000 calc(100% - 20px), transparent 100%);
+      -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 20px, #000 calc(100% - 20px), transparent 100%);
+    }
+    .ticker-track {
+      display: inline-flex;
+      width: max-content;
+      white-space: nowrap;
+      will-change: transform;
+      animation: pmTickerScroll var(--ticker-dur, 28s) linear infinite;
+    }
+    .ticker-bar:hover .ticker-track {
+      animation-play-state: paused;
+    }
+    @keyframes pmTickerScroll {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
   </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-sky-500/30 selection:text-white">
@@ -370,20 +392,23 @@
         </div>
       </header>
 
-      <!-- PM INTELLIGENCE TICKER -->
-      <div onclick="jumpToOverdue()" title="Click to view overdue schedule items"
-        class="bg-gradient-to-r from-[#0c1a30] via-[#0e1b2e] to-[#081224] border-b border-borderDim px-4 py-1.5 flex items-center gap-2.5 text-xs cursor-pointer hover:brightness-110 transition">
-        <span class="font-mono text-[10px] font-extrabold tracking-widest uppercase text-amber-400 flex items-center gap-1.5 shrink-0">
+      <!-- PM INTELLIGENCE TICKER (MOVING PURPLE MARQUEE) -->
+      <div onclick="jumpToOverdue()" title="Hover to pause • Click to view overdue schedule items"
+        class="ticker-bar bg-gradient-to-r from-[#1e0b3a] via-[#2d1259] to-[#1a0933] border-b border-purple-500/45 px-4 py-1.5 flex items-center gap-2.5 text-xs cursor-pointer hover:brightness-110 transition">
+        <span class="font-mono text-[10px] font-extrabold tracking-widest uppercase text-fuchsia-300 drop-shadow-[0_0_8px_rgba(217,70,239,0.55)] flex items-center gap-1.5 shrink-0">
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
             <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
           </svg>
           PM INTELLIGENCE
         </span>
-        <span id="tickerBadge" class="px-2 py-0.5 rounded-sm font-mono text-[10px] font-extrabold uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shrink-0">
+        <span id="tickerBadge" class="px-2 py-0.5 rounded-sm font-mono text-[10px] font-extrabold uppercase bg-purple-500/30 text-fuchsia-200 border border-fuchsia-400/50 shrink-0">
           SYNCING
         </span>
-        <div id="tickerText" class="text-slate-200 font-medium truncate">
-          Loading portfolio telemetry...
+        <div class="ticker-viewport">
+          <div id="tickerTrack" class="ticker-track text-[#e5b8ff] font-medium drop-shadow-[0_0_6px_rgba(192,132,252,0.35)]">
+            <span id="tickerText" class="pr-14">Loading portfolio telemetry...</span>
+            <span id="tickerTextDup" class="pr-14" aria-hidden="true">Loading portfolio telemetry...</span>
+          </div>
         </div>
       </div>
 
@@ -1632,19 +1657,32 @@
 
       const badge = document.getElementById("tickerBadge");
       const txt = document.getElementById("tickerText");
+      const txtDup = document.getElementById("tickerTextDup");
+      const track = document.getElementById("tickerTrack");
+      let msg = "";
       if (overdue.length > 0) {
         badge.textContent = `${overdue.length} OVERDUE`;
-        badge.className = "px-2 py-0.5 rounded-sm font-mono text-[10px] font-extrabold uppercase bg-red-600 text-white border border-red-400 shrink-0";
-        const top3 = overdue.slice(0, 3).map(e => `[${e.projectId}] ${e.activity} (Due ${e.targetDate})`).join(" • ");
-        txt.textContent = `${top3} | NEXT 14D: ${upcoming.length} scheduled milestone${upcoming.length === 1 ? "" : "s"}`;
+        badge.className = "px-2 py-0.5 rounded-sm font-mono text-[10px] font-extrabold uppercase bg-rose-600 text-white border border-rose-400 shrink-0 shadow-[0_0_10px_rgba(244,63,94,0.45)]";
+        const allOverdue = overdue
+          .slice()
+          .sort((a, b) => (a.targetDate || "").localeCompare(b.targetDate || ""))
+          .map(e => `[${e.projectId}] ${e.activity} (Due ${e.targetDate})`)
+          .join("  •  ");
+        msg = `${allOverdue}   |   NEXT 14D: ${upcoming.length} scheduled milestone${upcoming.length === 1 ? "" : "s"}`;
       } else if (upcoming.length > 0) {
         badge.textContent = `${upcoming.length} UPCOMING`;
-        badge.className = "px-2 py-0.5 rounded-sm font-mono text-[10px] font-extrabold uppercase bg-amber-500/20 text-amber-300 border border-amber-400/50 shrink-0";
-        txt.textContent = `Zero overdue items. Next 14 days: ${upcoming.slice(0, 3).map(e => `[${e.projectId}] ${e.activity} (${e.targetDate})`).join(" • ")}`;
+        badge.className = "px-2 py-0.5 rounded-sm font-mono text-[10px] font-extrabold uppercase bg-purple-500/30 text-fuchsia-200 border border-fuchsia-400/60 shrink-0";
+        msg = `Zero overdue items. Next 14 days: ${upcoming.map(e => `[${e.projectId}] ${e.activity} (${e.targetDate})`).join("  •  ")}`;
       } else {
         badge.textContent = "ALL CLEAR";
-        badge.className = "px-2 py-0.5 rounded-sm font-mono text-[10px] font-extrabold uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shrink-0";
-        txt.textContent = "All tracked contract deliverables, schedules, and SLA tickets are on track.";
+        badge.className = "px-2 py-0.5 rounded-sm font-mono text-[10px] font-extrabold uppercase bg-purple-500/30 text-fuchsia-200 border border-fuchsia-400/60 shrink-0";
+        msg = "All tracked contract deliverables, schedules, and SLA tickets are on track.";
+      }
+      txt.textContent = msg;
+      if (txtDup) txtDup.textContent = msg;
+      if (track) {
+        const dur = Math.max(20, Math.min(95, Math.round(msg.length * 0.14)));
+        track.style.setProperty("--ticker-dur", dur + "s");
       }
     }
 
